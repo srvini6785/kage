@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { defaults } from './core/settings.js';
+import {defaults,withSettingsDefaults} from './core/settings.js';
 import { models as dashboardModels } from '../backend/models.js';
 const { Schema } = mongoose;
 const base = { timestamps: true, minimize: false };
@@ -30,8 +30,9 @@ export async function connect(uri) {
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 });
   await Promise.all([Config, Audit, Ticket, Operation, Profile, Receipt, ...dashboardModels].map(m => m.init()));
 }
-export async function getConfig(guildId) {
-  return Config.findOneAndUpdate({ guildId }, { $setOnInsert: { guildId, settings: defaults(), version: 1 } }, { upsert: true, new: true }).lean();
+export async function getConfig(guildId,configs=Config) {
+  const config=await configs.findOneAndUpdate({ guildId }, { $setOnInsert: { guildId, settings: defaults(), version: 1 } }, { upsert: true, new: true }).lean();
+  return {...config,settings:withSettingsDefaults(config.settings)};
 }
 export async function once(key, days = 1) {
   try { await Receipt.create({ key, expiresAt: new Date(Date.now() + days * 86400000) }); return true; }

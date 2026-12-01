@@ -1,3 +1,4 @@
+import {describeModules} from '../public/module-status.js';
 import { Client, Events, GatewayIntentBits, PermissionFlagsBits as P, SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, AuditLogEvent, Partials } from 'discord.js';
 import {createEventLogger} from '../backend/event-logger.js';
 import {createMemberAutomation} from '../backend/member-automation.js';
@@ -65,7 +66,7 @@ export function createBot({ token, messageContent, guildMembers=false, reactions
       if(i.commandName==='confirmar'){const result=await launchOperation(client,ctx,i.options.getString('referencia'),i.options.getString('frase'));await i.editReply({content:result.message+' Referência: '+result.id});return;}
       if(i.commandName==='verificar'){const {nonce}=await security.challenge(i.guildId,i.user.id);await i.editReply({content:'Confirme sua participação. Isso não comprova identidade nem resolve captcha.',components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('verify:'+nonce).setLabel('Confirmar minha participação').setStyle(ButtonStyle.Primary))]});return;}
       switch (i.commandName) {
-        case 'kage': await i.editReply({ content: 'Kage · ' + (ctx.config.settings.paused ? 'ações pausadas' : 'conectado') + '\n' + Object.entries(ctx.config.settings.modules).map(([k, v]) => k + ': ' + v).join(' · ') }); break;
+        case 'kage': await i.editReply({ content: 'Kage · '+ctx.guild.name+'\n'+describeModules(ctx.config) }); break;
         case 'ticket': {
           const result = i.options.getSubcommand() === 'abrir' ? await openTicket(ctx, i.id) : await closeTicket(ctx, i.channelId);
           await i.editReply({ content: result.channelId ? 'Ticket criado: <#' + result.channelId + '>' : result.message }); break;

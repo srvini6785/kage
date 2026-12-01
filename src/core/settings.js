@@ -18,3 +18,14 @@ export const settingsSchema = z.object({
 export function defaults() {
   return { modules: Object.fromEntries(MODULES.map(m => [m, 'disabled'])), automod: { maxMessages: 6, windowSeconds: 10, maxMentions: 6, deleteSpam: false }, antinuke: { threshold: 5, windowSeconds: 30 }, tickets: { categoryId: '', supportRoleId: '', maxOpen: 1, retentionDays: 7 }, levels: { xpPerMessage: 15, cooldownSeconds: 60 }, economy: { dailyAmount: 100 }, logChannelId: '', auditRetentionDays: 30, moderationPolicyEnabled:false, paused: false };
 }
+
+export function withSettingsDefaults(stored={}) {
+  const initial=defaults();
+  const settings={...initial,...stored};
+  for (const [name,fields] of Object.entries(initial)) {
+    if (typeof fields==='object' && stored?.[name] && typeof stored[name]==='object' && !Array.isArray(stored[name])) {
+      settings[name]={...fields,...stored[name]};
+    }
+  }
+  return settings;
+}

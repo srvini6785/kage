@@ -50,3 +50,11 @@ builder-ui.test.js cobre labels/IDs, cópia sem truncar nem modificar o original
 Testes HTTP exercitam Express/sessão/CSRF/Origin/escopo/idempotência. Banco e SDK Discord usam fixtures. Não equivalem a MongoDB real ou efeitos REST/Gateway. A revisão axe e o teclado não medem leitor de tela, pintura em todas as fontes nem contraste com zoom extremo. A 0.5.0 teve validação Linux e Windows; o código atual foi executado nesta sessão Windows. Dependências não mudaram; npm ci e audit completos não foram repetidos nesta etapa. A pré-checagem foi exercitada offline; as variantes `--online` e `--http` dependem das credenciais e da instância do proprietário.
 
 Não foram usados segredos reais, registrados comandos globais, aplicadas migrações ou executados efeitos em guildas. A instância pública no Render foi provisionada pelo proprietário; login, OAuth2 real, MongoDB de staging, provedor de IA, carga/concorrência, revisão legal e aceite manual continuam dependendo de configuração e evidência externas. A matriz não declara conformidade integral do PDF nem aprovação de produção. Roteiro: staging-checklist.md. Relatório: release-checks.json e windows-verification.json.
+
+## Validação do painel e modos do bot
+
+Passaram 76 testes locais de estrutura, construtor, moderação, navegação, rascunhos e importação, incluindo os 13 exemplos portáteis. A integração de configurações usou armazenamento em memória. O lint registrou dez avisos de innerHTML e zero erros. A execução integral foi interrompida por uma tentativa de telemetria externa. Discord e MongoDB de produção ficaram fora da verificação.
+
+## Integração com a main em 01/12/2026
+
+Passaram os 236 testes locais, doctor, check, typecheck, traceability e migração em modo dry-run. O lint registrou zero erros e dez avisos de innerHTML. Discord e MongoDB reais ficaram fora desta execução.

@@ -78,6 +78,7 @@ O anúncio de rota passou a ser uma função única, deduplicada pela rota e nã
 - Nenhum erro funcional encontrado. Lint mantém 0 erros e 10 avisos `no-unsanitized/property` já revisados: todo sink `innerHTML` recebe HTML interno construído com escape `esc` e dados validados; nenhuma entrada crua alcança o sink.
 - Correção pequena em `public/app.js`: fatiar (`slice`) o texto bruto antes de escapar, evitando cortar entidade HTML no meio em `Ref.` (histórico) e no avatar de iniciais (ranking); `null`/`undefined` viram string vazia.
 - **Melhoria extrema de robustez no painel** (`public/app.js`): `render()` virou wrapper com **error boundary** (`try/catch`); corpo movido para `renderPage()`. Qualquer erro ao montar uma seção (dado inconsistente, registro malformado, renderizador que quebra) não derruba o painel nem vaza `error.message`/`undefined`/`null`: mostra fallback seguro `role="alert"` construído por DOM (`document.createElement`, `textContent`, `replaceChildren`, sem `innerHTML`), com volta a `#overview`, e re-sincroniza `shellLabels()`/`navigation()`. Adicionado `unknownSection()` como defesa em profundidade e guarda `moduleInfo[page]` antes de `modulePage()`; rotas desconhecidas já eram convertidas em `#overview` no `hashchange`. Fallback não adiciona aviso `no-unsanitized`. Teste novo `tests/app-render-fallback.test.js` (228→229).
+- Lacunas externas seguem abertas e não são alegadas como concluídas: OAuth2 real, migração aplicada em MongoDB real, `npm run staging-check --online`, Discord real, provedor de IA, leitor de tela real, campos legais/contato e publicação.
 
 ## Aplicação do Kage_Master_Prompt.pdf (27/11/2026; sistema marca hoje 01/12/2026)
 
@@ -87,4 +88,11 @@ O anúncio de rota passou a ser uma função única, deduplicada pela rota e nã
 - **§43 integração contínua**: `.github/workflows/ci.yml` (lint, formato via lint, tipagem, testes, build, `npm audit`, migração `--dry-run`, `traceability`, `release-manifest`, `verify-release`, `doctor`; falha crítica bloqueia). Detecção de segredos/validação de migração real dependem de integração externa, **não executada aqui**.
 - **Verificação final**: `npm run validate` (**230 testes, 0 falhas**; lint 0 erros/10 avisos revisados; typecheck ok), `release-manifest` (164) → `build` → `verify-release ok`, `traceability`, `migrate --dry-run`. CI não executado neste ambiente; Discord/OAuth2/MongoDB/IA reais não usados.
 - **Escopo honesto**: o prompt mestre pede evolução completa (redesign total, painel exclusivo do proprietário, diagnóstico inteligente, seletores modernos, onboarding, auditoria de segurança profunda, etc.). Kage já atende grande parte; **não se afirma "tudo implementado"**. O que já existe foi preservado; mudanças acima são **aditivas**. Lacunas restantes registradas em `docs/traceability.json`, `docs/handoff.json`, `docs/master-prompt-source.txt`.
-- Lacunas externas seguem abertas e não são alegadas como concluídas: OAuth2 real, migração aplicada em MongoDB real, `npm run staging-check --online`, Discord real, provedor de IA, leitor de tela real, campos legais/contato e publicação.
+
+## Validação do painel e modos do bot
+
+O editor mantém a edição local diante de erros e associa cada problema ao campo ou ao caminho do JSON. O painel relê a configuração da guilda após salvar. O comando /kage usa a versão persistida. Campos ausentes em configurações antigas recebem os valores padrão na leitura.
+
+## Integração com a main em 01/12/2026
+
+A validação combina as mensagens em português e o caminho do campo no formulário com o resumo de até cinco erros. Os arquivos de documentação dos dois commits foram preservados e o manifesto foi regenerado.

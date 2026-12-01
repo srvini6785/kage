@@ -84,3 +84,17 @@ footer a:hover{color:var(--orange)}
 .auth-card .button{width:100%;min-height:44px;justify-content:center}
 .auth-card .public-links{justify-content:center;gap:18px;margin:24px 0 0;font-size:12px}
 .auth-shell #main>.notice{max-width:460px;margin:16px auto}
+
+.template-import {margin:1.25rem 0;padding:clamp(1rem,3vw,1.5rem);border:1px solid var(--border,currentColor);border-radius:14px}
+.template-import h3,.template-import p {margin:0 0 .65rem}
+.template-import input[type=file] {max-width:100%;height:auto;padding:.65rem}
+.validation-feedback:empty {display:none}
+.validation-feedback:not(:empty) {margin-block:1rem;padding:.9rem 1rem;border:1px solid currentColor;border-inline-start-width:4px;border-radius:8px;overflow-wrap:anywhere}
+.validation-feedback ul {padding-inline-start:1.35rem;margin:.4rem 0 0}
+.feedback-link {font:inherit;color:inherit;background:transparent;border:0;padding:.25rem 0;text-align:start;text-decoration:underline;text-underline-offset:.16em;cursor:pointer}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true] {border-color:#df615b;outline:2px solid #df615b;outline-offset:1px}
+.validation-feedback :focus-visible,.template-import :focus-visible {outline:3px solid currentColor;outline-offset:3px}
+@media(max-width:600px){.template-import .structure-actions{display:grid;grid-template-columns:1fr}.template-import .button{width:100%}}
+
+.module-control{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-block:1rem;padding:1rem;border:1px solid var(--border,currentColor);border-radius:.75rem}
+.module-control p{margin:.3rem 0 0}

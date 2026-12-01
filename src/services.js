@@ -23,7 +23,11 @@ export async function updateSettings(ctx, input) {
   requireThat(canManageGuild(ctx.actor, ctx.guild.ownerId), 'KAGE-PERMISSION', 'Acesso negado.');
   requireThat(Number.isInteger(input.version), 'KAGE-VERSION', 'Versão obrigatória.', 400);
   const parsed = settingsSchema.safeParse(input.settings);
-  requireThat(parsed.success, 'KAGE-CONFIG', 'Configuração inválida. Verifique os campos e limites.', 400);
+  if (!parsed.success) {
+    const error=new KageError('KAGE-CONFIG','Confira os campos da configuração.',400);
+    error.fieldErrors=parsed.error.issues.map(issue=>({field:issue.path.join('.'),message:issue.message}));
+    throw error;
+  }
   const s = parsed.data;
   if (s.tickets.supportRoleId) {
     const role = await ctx.guild.roles.fetch(s.tickets.supportRoleId);

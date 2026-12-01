@@ -151,3 +151,7 @@ Implementação local não equivale a conformidade integral nem aprovação de p
 | PDF-23 | 84 | 18. Síntese de uso do catálogo | partial | docs/implementation.md, docs/decisions.md | tests/dashboard.test.js | Discord/OAuth2/MongoDB reais não executados; revisão visual automatizada concluída; leitor de tela real e aceite de produção pendentes. |
 | PDF-24 | 84 | Glossário técnico | partial | docs/implementation.md, docs/decisions.md | tests/dashboard.test.js | Discord/OAuth2/MongoDB reais não executados; revisão visual automatizada concluída; leitor de tela real e aceite de produção pendentes. |
 | PDF-25 | 84 | Referências oficiais e notas de atualização | partial | docs/implementation.md, docs/decisions.md | tests/dashboard.test.js | Discord/OAuth2/MongoDB reais não executados; revisão visual automatizada concluída; leitor de tela real e aceite de produção pendentes. |
+
+## Validação do painel e modos do bot
+
+Importação e criação manual → public/structure-editor.js, public/validation-feedback.js e tests/dashboard-feedback.test.js. Leitura dos modos por servidor → src/db.js, public/module-status.js, src/bot.js e o mesmo teste de regressão.

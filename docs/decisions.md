@@ -71,3 +71,15 @@ O anúncio de rota passou a ser uma função única, deduplicada pela rota e nã
 - A IA de moderação ganhou `AI_PROVIDER_STYLE=openai` para OpenAI, Groq, OpenRouter e Gemini por endpoint compatível, com resposta JSON validada e normalizada. O modo `contract` permanece como padrão e a IA continua somente de revisão, sem sanção automática.
 - Para o bot público, `npm run register:global` registra comandos globais e o convite passou a pedir permissões mínimas curadas (sem Administrator), ajustáveis por `INVITE_PERMISSIONS`.
 - Validação local: 190 testes, lint, contratos, build e manifesto. Staging real, leitor de tela e revisão legal continuam pendentes.
+
+## Revisão de robustez em 27/11/2026
+
+- Varredura completa: `npm run doctor`, `npm run validate`, `npm run verify-release`, `npm run traceability`, `npm run migrate -- --dry-run` e `npm run build` passaram; 229 testes, zero falhas; `npm audit --omit=dev` sem vulnerabilidades.
+- Nenhum erro funcional encontrado. Lint mantém 0 erros e 10 avisos `no-unsanitized/property` já revisados: todo sink `innerHTML` recebe HTML interno construído com escape `esc` e dados validados; nenhuma entrada crua alcança o sink.
+- Correção pequena em `public/app.js`: fatiar (`slice`) o texto bruto antes de escapar, evitando cortar entidade HTML no meio em `Ref.` (histórico) e no avatar de iniciais (ranking); `null`/`undefined` viram string vazia.
+- **Melhoria extrema de robustez no painel** (`public/app.js`): `render()` virou wrapper com **error boundary** (`try/catch`); corpo movido para `renderPage()`. Qualquer erro ao montar uma seção (dado inconsistente, registro malformado, renderizador que quebra) não derruba o painel nem vaza `error.message`/`undefined`/`null`: mostra fallback seguro `role="alert"` construído por DOM (`document.createElement`, `textContent`, `replaceChildren`, sem `innerHTML`), com volta a `#overview`, e re-sincroniza `shellLabels()`/`navigation()`. Adicionado `unknownSection()` como defesa em profundidade e guarda `moduleInfo[page]` antes de `modulePage()`; rotas desconhecidas já eram convertidas em `#overview` no `hashchange`. Fallback não adiciona aviso `no-unsanitized`. Teste novo `tests/app-render-fallback.test.js` (228→229).
+- Lacunas externas seguem abertas e não são alegadas como concluídas: OAuth2 real, migração aplicada em MongoDB real, `npm run staging-check --online`, Discord real, provedor de IA, leitor de tela real, campos legais/contato e publicação.
+
+## Validação do painel e modos do bot
+
+O editor mantém a edição local diante de erros e associa cada problema ao campo ou ao caminho do JSON. O painel relê a configuração da guilda após salvar. O comando /kage usa a versão persistida. Campos ausentes em configurações antigas recebem os valores padrão na leitura.

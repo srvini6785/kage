@@ -39,7 +39,7 @@ function moduleCard(key) {
 function logRows(logs, compact = false) {
   if(!logs.length) return '<div class="empty">' + icon('history') + '<div>Nenhuma atividade registrada por enquanto.</div></div>';
   if(compact) return logs.slice(0, 4).map(l => '<div class="activity-row"><span class="activity-symbol ' + (l.action.includes('ticket') ? 'ticket' : l.result === 'confirmed' ? 'check' : '') + '">' + icon(l.action.includes('ticket') ? 'ticket' : l.action.includes('config') ? 'settings' : 'shield') + '</span><div class="activity-text"><strong>' + esc(actionNames[l.action] || l.action) + '</strong><p>' + esc(l.actorId || 'Sistema') + ' · ' + esc(resultLabel(l.result)) + '</p></div><span class="activity-time">' + time(l.createdAt) + '</span></div>').join('');
-  return '<div class="table-wrap"><table><thead><tr><th>Evento</th><th>Operador</th><th>Estado</th><th>Quando</th></tr></thead><tbody>' + logs.map(l => '<tr><td><strong>' + esc(actionNames[l.action] || l.action) + '</strong><small>Ref. ' + esc(l.id).slice(0, 20) + '</small></td><td>' + esc(l.actorId || 'Sistema') + '</td><td>' + stateBadge(l.result === 'uncertain' ? 'degraded' : l.result === 'observed' || l.result === 'review' ? 'observe' : 'enforce').replace(labels[l.result === 'uncertain' ? 'degraded' : l.result === 'observed' || l.result === 'review' ? 'observe' : 'enforce'], esc(resultLabel(l.result))) + '</td><td>' + date(l.createdAt) + '</td></tr>').join('') + '</tbody></table></div>';
+  return '<div class="table-wrap"><table><thead><tr><th>Evento</th><th>Operador</th><th>Estado</th><th>Quando</th></tr></thead><tbody>' + logs.map(l => '<tr><td><strong>' + esc(actionNames[l.action] || l.action) + '</strong><small>Ref. ' + esc(String(l.id ?? '').slice(0, 20)) + '</small></td><td>' + esc(l.actorId || 'Sistema') + '</td><td>' + stateBadge(l.result === 'uncertain' ? 'degraded' : l.result === 'observed' || l.result === 'review' ? 'observe' : 'enforce').replace(labels[l.result === 'uncertain' ? 'degraded' : l.result === 'observed' || l.result === 'review' ? 'observe' : 'enforce'], esc(resultLabel(l.result))) + '</td><td>' + date(l.createdAt) + '</td></tr>').join('') + '</tbody></table></div>';
 }
 function chart() {
   const demo = api.mode === 'demo';
@@ -69,7 +69,7 @@ function modulePage(key) {
   if(key === 'economy') fields += field('Recompensa diária', 'dailyAmount', s.dailyAmount, 'Coletada com /diario, uma vez a cada 24 horas.', 1, 10000) + '<div class="notice">Moedas virtuais para participação na comunidade. Não representam dinheiro, investimento ou promessa de renda. Transferências e loja não estão implementadas nesta base.</div>';
   return heading(m.name, m.desc, stateBadge(data.config.settings.modules[key])) + notice() + '<div class="form-layout"><section class="panel"><div class="panel-heading"><h2>Configuração do módulo</h2><span class="count-label">v' + data.config.version + '</span></div><form class="form-body" data-form="module" data-module="' + key + '">' + fields + '<div class="form-actions"><button class="button primary" type="submit">' + icon('check') + 'Salvar configuração</button></div></form></section>' + moduleAside(key) + '</div>' + (key === 'levels' ? '<section class="panel page-section" style="margin-top:22px"><div class="panel-heading"><h2>Quem faz a comunidade acontecer</h2><span class="count-label">Top 20</span></div>' + ranking() + '</section>' : '');
 }
-function ranking() { return data.profiles.length ? '<div class="table-wrap"><table><thead><tr><th>Posição</th><th>Membro</th><th>Nível</th><th>XP acumulado</th><th>Moedas virtuais</th></tr></thead><tbody>' + data.profiles.map((p,i) => '<tr><td class="' + (i === 0 ? 'rank-first' : '') + '">' + String(i+1).padStart(2,'0') + '</td><td><div class="member-cell"><span class="rank-avatar">' + esc(p.userId).slice(0,2).toUpperCase() + '</span><strong>' + esc(p.userId) + '</strong></div></td><td>' + p.level + '</td><td>' + num(p.xp) + '<div class="progress"><span style="width:' + Math.min(100, (p.xp / ((p.level+1)**2*100))*100) + '%"></span></div></td><td>' + num(p.wallet) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Ainda não há progresso registrado neste servidor.</div>'; }
+function ranking() { return data.profiles.length ? '<div class="table-wrap"><table><thead><tr><th>Posição</th><th>Membro</th><th>Nível</th><th>XP acumulado</th><th>Moedas virtuais</th></tr></thead><tbody>' + data.profiles.map((p,i) => '<tr><td class="' + (i === 0 ? 'rank-first' : '') + '">' + String(i+1).padStart(2,'0') + '</td><td><div class="member-cell"><span class="rank-avatar">' + esc(String(p.userId ?? '').slice(0,2).toUpperCase()) + '</span><strong>' + esc(p.userId) + '</strong></div></td><td>' + p.level + '</td><td>' + num(p.xp) + '<div class="progress"><span style="width:' + Math.min(100, (p.xp / ((p.level+1)**2*100))*100) + '%"></span></div></td><td>' + num(p.wallet) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Ainda não há progresso registrado neste servidor.</div>'; }
 function ticketsPage() {
   const open = data.tickets.filter(t => t.state === 'open').length, closed = data.tickets.filter(t => t.state === 'closed').length;
   return heading('Tickets', 'Acompanhe o atendimento da sua comunidade com cuidado e privacidade.', (!data.scopes||data.scopes.includes('settings')?button('Configurar tickets', 'ticket-settings', true, 'settings'):'')) + notice() + '<div class="stat-band">' + metric('Em atendimento', num(open), 'ticket', 'Tickets abertos visíveis a você') + metric('Encerrados', num(closed), 'check', 'Dentro do prazo de retenção') + metric('Retenção configurada', data.config.settings.tickets.retentionDays + ' dias', 'history', 'Após o encerramento do ticket') + '</div><div class="search-row"><input id="ticket-search" type="search" placeholder="Buscar ticket ou membro…" aria-label="Buscar ticket"><select id="ticket-filter" aria-label="Filtrar estado"><option value="all">Todos os estados</option><option value="open">Abertos</option><option value="closed">Encerrados</option><option value="uncertain">Revisão pendente</option></select><span class="count-label">' + stateBadge(data.config.settings.modules.tickets) + '</span></div><section class="panel"><div class="panel-heading"><h2>Central de atendimento</h2><span class="count-label">/ticket abrir</span></div><div id="ticket-table">' + ticketTable(data.tickets) + '</div></section><div class="info-strip">' + icon('shield') + '<p>Somente tickets do seu escopo aparecem aqui. A transcrição exporta até 100 mensagens e omite anexos. Abrir e encerrar atendimentos acontece pelos comandos do Discord.</p></div>';
@@ -86,6 +86,7 @@ const navItems=navigationItems;
 function navigation() {
   $('#navigation').innerHTML = navItems.filter(([key])=>key==='_'||pageAllowed(data.scopes,key)).map(([key,label,ico]) => key === '_' ? '<div class="nav-label">' + label + '</div>' : '<a href="#' + key + '" class="nav-item' + (key === page ? ' active' : '') + '"' + (key === page ? ' aria-current="page"' : '') + '>' + icon(ico) + '<span>' + label + '</span>' + (key === 'tickets' ? '<span class="nav-number">' + data.tickets.filter(t => t.state === 'open').length + '</span>' : key === 'setup' ? '<span class="new-badge">BETA</span>' : '') + '</a>').join('');
 }
+function unknownSection() { return '<section class="panel" role="alert"><div class="form-body"><h1>Seção não encontrada</h1><p>Esta página não existe neste painel.</p><a class="button" href="#overview">Voltar à visão geral</a></div></section>'; }
 function closeNavigation(restoreFocus=false){$('#sidebar').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');if(restoreFocus)$('#menu-toggle').focus?.();}
 function shellLabels(){
   document.body.classList.toggle('auth-shell',!data);
@@ -101,6 +102,22 @@ function shellLabels(){
   document.querySelectorAll('.avatar').forEach(a=>a.textContent=initial);
 }
 function render() {
+  try { renderPage(); }
+  catch (error) { renderFallback(error); }
+}
+function renderFallback() {
+  const main = $('#main');
+  if (!main) return;
+  const section = document.createElement('section');
+  section.className = 'panel'; section.setAttribute('role', 'alert');
+  const body = document.createElement('div'); body.className = 'form-body';
+  const title = document.createElement('h1'); title.textContent = 'Não foi possível exibir esta seção';
+  const note = document.createElement('p'); note.textContent = 'Tente atualizar a página ou voltar à visão geral.';
+  const back = document.createElement('a'); back.className = 'button'; back.href = '#overview'; back.textContent = 'Voltar à visão geral';
+  body.append(title, note, back); section.append(body); main.replaceChildren(section);
+  if (data) { shellLabels(); navigation(); }
+}
+function renderPage() {
   closeNavigation();
   if(api.mode==='live'&&api.user&&['home','login'].includes(page)){if(!data){void init();return;}page='overview';window.history.replaceState(null,'',location.pathname+location.search+'#overview');}
   if(api.mode==='live'&&!api.user&&(!extension.isPublic(page)||page==='profile'))page='login';
@@ -109,7 +126,7 @@ function render() {
   const extra=extension.render(page,{api,id:currentId,data,redraw:render,toast,download});
   if(extension.isPublic(page)){const label=['home','login'].includes(page)?'Entrar':'Informações';document.title='Kage · '+label;$('#main').innerHTML=extra;if(['home','login'].includes(page)&&loginMessage&&!api.user){const alert=document.createElement('p');alert.className='notice';alert.setAttribute('role','alert');alert.textContent=loginMessage;$('#main').prepend(alert);}$('#breadcrumb-page').textContent='Kage';shellLabels();if(data)navigation();announceRoute(label,page);return;}
   const pages = { overview, tickets: ticketsPage, embeds: embedsPage, setup: setupPage, settings: settingsPage, logs: logsPage, help: helpPage };
-  $('#main').innerHTML=extra!==null?extra:pages[page]?pages[page]():modulePage(page);
+  $('#main').innerHTML=extra!==null?extra:pages[page]?pages[page]():moduleInfo[page]?modulePage(page):unknownSection();
   const label = navItems.find(x => x[0] === page)?.[1] || 'Conheça o Kage';
   $('#breadcrumb-page').textContent = label;
   $('#sidebar-guild').textContent = data.guild.name;

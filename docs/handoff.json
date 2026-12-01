@@ -1,7 +1,7 @@
 {
   "product": "Kage",
   "version": "0.6.5",
-  "updatedAt": "2026-11-19",
+  "updatedAt": "2026-11-27",
   "sessionRecoveryFollowUp": {
     "cause": "connect-mongo decifrava e fazia JSON.parse; unserialize padrão repetia o parse em sessão nova",
     "fix": "serialize JSON.stringify e unserialize identidade, mantendo cifra; OAuth retorna /#overview",

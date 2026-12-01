@@ -1,0 +1,1251 @@
+KAGE BOT —
+MASTER PROMPT DE
+REESTRUTURAÇÃO,
+APRIMORAMENTO E
+FINALIZAÇÃO
+Feito por Marcos Vinicius
+Apoio e direcionamento: SVR Company
+
+KAGE  /  PROMPT MESTRE
+02
+Sumário
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 41. Missão principal
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 42. Diretrizes obrigatórias
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 5PARTE I — FRONTEND E EXPERIÊNCIA DO USUÁRIO
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 53. Reformulação completa da interface
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 64. Sistema completo de componentes
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 75. Navegação e organização do dashboard
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 86. Experiência de configuração dos módulos
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 97. Validação de formulários e tratamento de erros
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 98. Responsividade e acessibilidade
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 109. Página inicial e visão geral
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1010. Onboarding de novos servidores
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 11PARTE II — CORREÇÃO E APRIMORAMENTO DO BOT
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1111. Auditoria completa do Kage Bot
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1212. Comunicação entre dashboard e bot
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1213. Diagnóstico inteligente de módulos
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1314. Comandos e interações do Discord
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1315. Moderação, automoderação e segurança
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 14PARTE III — EMBEDS, TEMPLATES E AUTOMAÇÕES
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1416. Correção da importação de templates JSON
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1517. Editor visual de mensagens e embeds
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1618. Sistema de variáveis
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1619. Gerenciamento de templates
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 16PARTE IV — GUIA DE INSTALAÇÃO E CONFIGURAÇÃO DO PROPRIETÁRIO
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1620. Reestruturação completa da documentação
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1721. Discord Developer Portal
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1922. Checklist do proprietário no Developer Portal
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1923. Variáveis de ambiente
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2024. Instalação local
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2025. Assistente de instalação e diagnóstico
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2126. Documentação de produção
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 22PARTE V — PAINEL EXCLUSIVO DO PROPRIETÁRIO
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2227. Central administrativa global
+
+KAGE  /  PROMPT MESTRE
+03
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 22PARTE VI — SEGURANÇA COMPLETA
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2228. Segurança como requisito obrigatório
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2329. Autenticação e autorização
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2430. Segurança de templates e automações
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2431. Segurança operacional
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2532. Testes ofensivos controlados
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 25PARTE VII — BACKEND, BANCO E ARQUITETURA
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2533. Qualidade arquitetural
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2634. Banco de dados
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2635. Desempenho e escalabilidade
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 27PARTE VIII — LOGS, MONITORAMENTO E AUDITORIA
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2736. Sistema de logs profissional
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2737. Auditoria de alterações
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2838. Página de status
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 28PARTE IX — TESTES E GARANTIA DE QUALIDADE
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2839. Testes obrigatórios
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2940. Cenários críticos de aceite
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2941. Validação visual
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 30PARTE X — GITHUB, ENTREGA E MANUTENÇÃO
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 3042. Organização do repositório
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 3043. Integração contínua
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 3144. Commits e versionamento
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 31PARTE XI — ORDEM DE EXECUÇÃO
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 3145. Prioridades
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 3246. Autonomia de desenvolvimento
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 3247. Critérios finais de entrega
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 3348. Relatório final obrigatório
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 34ORDEM FINAL
+
+KAGE  /  PROMPT MESTRE
+04
+1. Missão principal
+Atue simultaneamente como uma equipe de desenvolvimento sênior composta por:
+•   Engenheiro de software full-stack.
+•   Desenvolvedor especialista na API do Discord.
+•   Engenheiro de backend.
+•   Desenvolvedor frontend sênior.
+•   Product Designer e especialista em UI/UX.
+•   Especialista em segurança de aplicações e AppSec.
+•   Engenheiro DevOps.
+•   Analista de qualidade e automação de testes.
+•   Especialista em documentação técnica.
+Sua missão é realizar uma evolução completa do projeto Kage Bot e de seu dashboard administrativo,
+transformando-o em um produto profissional, seguro, intuitivo, estável, escalável e preparado para
+produção.
+Não se limite a corrigir erros superficiais. Identifique problemas estruturais, funcionalidades
+incompletas, decisões arquiteturais inadequadas, inconsistências visuais, falhas de comunicação,
+gargalos de desempenho e vulnerabilidades.
+Implemente efetivamente as melhorias no projeto existente. Não entregue apenas sugestões,
+exemplos, protótipos ou planos de implementação.
+2. Diretrizes obrigatórias
+Antes de modificar qualquer arquivo:
+•   Inspecione toda a estrutura atual do projeto.
+•   Analise o frontend, backend, bot, banco de dados, configurações e dependências.
+•   Leia toda a documentação existente, incluindo PDFs, especificações e instruções de segurança.
+•   Verifique as alterações recentes realizadas pelo proprietário.
+•   Identifique funcionalidades existentes, incompletas, duplicadas ou quebradas.
+•   Analise os commits recentes do Git, quando disponíveis.
+•   Preserve alterações locais legítimas.
+•   Utilize as skills, ferramentas e servidores MCP disponíveis que sejam relevantes para o
+desenvolvimento.
+•   Consulte a documentação oficial das tecnologias utilizadas quando necessário.
+Não recrie o projeto do zero sem necessidade. Preserve a arquitetura funcional, a identidade visual
+laranja, os créditos, a nomenclatura e os objetivos originais do Kage.
+Não sobrescreva alterações do proprietário, não remova funcionalidades silenciosamente e não
+substitua sistemas funcionais por implementações simuladas.
+
+KAGE  /  PROMPT MESTRE
+05
+PARTE I — FRONTEND E EXPERIÊNCIA DO
+USUÁRIO
+3. Reformulação completa da interface
+Reestruture visualmente o dashboard e as páginas públicas do Kage.
+O resultado deve possuir qualidade comparável à de produtos desenvolvidos por equipes
+profissionais de design e engenharia.
+Utilize como referências de qualidade:
+•   Linear.
+•   Vercel.
+•   Stripe.
+•   Raycast.
+•   Discord.
+•   Dyno.
+•   Carl-bot.
+•   Sapphire.
+•   MEE6.
+•   Sistemas de design profissionais disponíveis no Figma Community.
+Utilize essas referências para estudar padrões de interface, organização e usabilidade, sem copiar suas
+identidades visuais.
+O Kage deve possuir personalidade própria.
+Evite completamente
+•   Aparência genérica de site produzido por inteligência artificial.
+•   Excesso de cards e caixas desnecessárias.
+•   Gradientes exagerados.
+•   Efeitos neon excessivos.
+•   Espaçamentos inconsistentes.
+•   Botões desproporcionais.
+•   Textos genéricos de marketing.
+•   Animações excessivas.
+•   Ícones decorativos sem função.
+•   Informações repetidas.
+•   Telas visualmente poluídas.
+•   Interfaces que exigem conhecimento técnico desnecessário.
+•   Componentes que parecem clicáveis, mas não funcionam.
+Identidade visual
+Preserve a identidade original do Kage, incluindo:
+•   Laranja como cor principal.
+
+KAGE  /  PROMPT MESTRE
+06
+•   Temas claro e escuro, caso aplicáveis.
+•   Tipografia profissional e legível.
+•   Contraste adequado.
+•   Hierarquia visual consistente.
+•   Iconografia padronizada.
+•   Microinterações discretas.
+•   Estados visuais claramente identificáveis.
+•   Identidade própria em todas as páginas.
+Crie um sistema de design centralizado, evitando estilos improvisados e inconsistentes entre módulos.
+4. Sistema completo de componentes
+Revise, melhore e padronize todos os componentes existentes.
+Botões
+Implemente variações consistentes para:
+•   Ações primárias.
+•   Ações secundárias.
+•   Ações destrutivas.
+•   Botões de confirmação.
+•   Botões de cancelamento.
+•   Botões com ícones.
+•   Botões de teste.
+•   Botões de salvamento.
+•   Botões de importação e exportação.
+Todos devem possuir estados apropriados de hover, foco, carregamento, desabilitado, sucesso e erro.
+Impeça cliques duplicados e múltiplas requisições acidentais.
+Campos de seleção
+Substitua seletores rudimentares por componentes modernos, acessíveis e inteligentes.
+Implemente, quando aplicável:
+•   Pesquisa integrada.
+•   Seleção múltipla.
+•   Autocomplete.
+•   Agrupamento de opções.
+•   Navegação por teclado.
+•   Identificação visual de cargos e canais.
+•   Exibição de cores dos cargos do Discord.
+•   Identificação de canais de texto, voz, fórum e categorias.
+•   Indicadores de permissões insuficientes.
+•   Opções indisponíveis com explicação.
+•   Remoção individual de itens selecionados.
+
+KAGE  /  PROMPT MESTRE
+07
+•   Tratamento de listas extensas.
+•   Atualização dos dados do servidor.
+Não obrigue o usuário a copiar IDs manualmente quando o dashboard puder apresentar opções reais
+obtidas do Discord.
+Mantenha a possibilidade de utilização de IDs em configurações avançadas, quando tecnicamente
+necessário.
+Demais componentes
+Padronize e melhore:
+•   Inputs.
+•   Textareas.
+•   Switches.
+•   Checkboxes.
+•   Radio buttons.
+•   Dropdowns.
+•   Tooltips.
+•   Modais.
+•   Dialogs.
+•   Popovers.
+•   Tabs.
+•   Sliders.
+•   Tabelas.
+•   Paginação.
+•   Breadcrumbs.
+•   Alertas.
+•   Toasts.
+•   Seletores de cor.
+•   Seletores de emojis.
+•   Seletores de datas.
+•   Campos de duração.
+•   Editores de texto.
+•   Editores de JSON.
+•   Skeletons de carregamento.
+•   Menus contextuais.
+•   Estados vazios.
+•   Barras de progresso.
+Todos os componentes devem ser reutilizáveis, consistentes e acessíveis.
+5. Navegação e organização do dashboard
+Reestruture completamente a experiência de navegação.
+
+KAGE  /  PROMPT MESTRE
+08
+Organize os módulos por categorias lógicas, respeitando as funcionalidades efetivamente existentes:
+•   Visão geral.
+•   Moderação.
+•   Segurança.
+•   Automoderação.
+•   Administração.
+•   Comunidade.
+•   Mensagens.
+•   Automação.
+•   Utilidades.
+•   Registros e auditoria.
+•   Configurações.
+Implemente:
+•   Sidebar organizada e recolhível.
+•   Identificação clara da página atual.
+•   Seletor de servidores.
+•   Pesquisa de funcionalidades.
+•   Breadcrumbs.
+•   Navegação rápida.
+•   Acesso fácil às configurações frequentemente utilizadas.
+•   Identificação dos módulos ativados e desativados.
+•   Indicadores de problemas de configuração.
+•   Persistência apropriada das preferências de navegação.
+•   Command Palette com Ctrl + K, quando viável.
+O usuário deve conseguir localizar qualquer funcionalidade sem precisar explorar diversas páginas.
+6. Experiência de configuração dos módulos
+Cada módulo deve possuir uma estrutura clara e previsível.
+Sempre que aplicável, disponibilize:
+1.   Nome e descrição objetiva.
+2.   Estado atual de funcionamento.
+3.   Botão de ativação e desativação.
+4.   Configurações essenciais.
+5.   Configurações avançadas.
+6.   Requisitos de funcionamento.
+7.   Permissões necessárias.
+8.   Ferramentas de teste.
+9.   Pré-visualização.
+10.   Histórico de alterações.
+11.   Diagnóstico de problemas.
+
+KAGE  /  PROMPT MESTRE
+09
+12.   Acesso à documentação específica.
+Utilize divulgação progressiva das configurações: opções essenciais devem aparecer primeiro,
+enquanto configurações complexas devem ficar em áreas avançadas.
+Não apresente dezenas de configurações simultaneamente sem organização.
+Implemente salvamento de alterações com feedback claro, indicação de alterações não salvas e
+confirmação antes de sair de uma página com dados pendentes.
+7. Validação de formulários e tratamento de erros
+Corrija prioritariamente o problema em que o dashboard apresenta mensagens como "Revise os
+campos" sem identificar o erro.
+Todo formulário deve:
+•   Destacar exatamente o campo inválido.
+•   Informar o motivo da invalidação.
+•   Explicar como corrigir o problema.
+•   Preservar os dados preenchidos.
+•   Direcionar o usuário ao primeiro erro.
+•   Identificar campos obrigatórios.
+•   Validar valores no frontend e no backend.
+•   Exibir erros retornados pela API de forma compreensível.
+•   Tratar corretamente erros em campos aninhados e configurações complexas.
+Nunca apresente apenas uma mensagem genérica quando houver informações suficientes para
+identificar o problema.
+Exemplo inadequado:
+"Não foi possível salvar. Revise os campos."
+Exemplo adequado:
+"O canal de registros selecionado foi excluído ou o Kage não possui permissão para enviar mensagens
+nele. Selecione outro canal ou corrija as permissões."
+Mensagens técnicas e identificadores de diagnóstico podem ser disponibilizados em uma seção
+expansível, sem expor informações sensíveis.
+8. Responsividade e acessibilidade
+Garanta funcionamento adequado em:
+•   Computadores.
+•   Notebooks.
+•   Tablets.
+•   Smartphones.
+•   Monitores ultrawide.
+•   Diferentes resoluções e níveis de zoom.
+
+KAGE  /  PROMPT MESTRE
+10
+Revise todos os componentes para evitar overflow, textos cortados, menus inacessíveis, modais
+quebrados e botões difíceis de utilizar.
+Aplique boas práticas de acessibilidade, buscando conformidade com WCAG 2.2 AA:
+•   Navegação por teclado.
+•   Contraste adequado.
+•   Identificação de campos.
+•   Foco visível.
+•   Suporte a leitores de tela.
+•   Respeito à preferência por movimento reduzido.
+•   Mensagens de erro acessíveis.
+•   Estados que não dependam exclusivamente de cores.
+9. Página inicial e visão geral
+Transforme a página inicial do dashboard em uma central operacional realmente útil.
+Apresente dados reais, conforme disponibilidade:
+•   Status do bot.
+•   Status da conexão.
+•   Latência.
+•   Servidores gerenciados.
+•   Membros do servidor selecionado.
+•   Módulos ativos.
+•   Módulos com problemas.
+•   Ocorrências recentes.
+•   Ações de moderação.
+•   Eventos de segurança.
+•   Atividades administrativas.
+•   Últimas alterações.
+•   Alertas de configuração.
+•   Status de sincronização.
+Não invente estatísticas ou utilize dados fictícios como se fossem informações reais.
+Inclua atalhos para as ações mais utilizadas e orientações para servidores que acabaram de instalar o
+Kage.
+10. Onboarding de novos servidores
+Crie uma experiência guiada para administradores que adicionaram o bot recentemente.
+O assistente de configuração deve orientar sobre:
+•   Convite do Kage.
+•   Permissões necessárias.
+•   Posição do cargo do bot.
+
+KAGE  /  PROMPT MESTRE
+11
+•   Configuração de canais de logs.
+•   Ativação de módulos essenciais.
+•   Configuração de segurança.
+•   Automoderação.
+•   Teste de funcionamento.
+•   Verificação final.
+Permita pular etapas opcionais e retornar posteriormente.
+Disponibilize configurações recomendadas, sem ativar punições ou ações destrutivas
+automaticamente sem autorização.
+PARTE II — CORREÇÃO E APRIMORAMENTO DO
+BOT
+11. Auditoria completa do Kage Bot
+Analise individualmente todos os módulos, comandos, eventos, serviços, listeners e integrações
+existentes.
+Identifique e corrija:
+•   Comandos que não respondem.
+•   Interações expiradas.
+•   Eventos que não são executados.
+•   Eventos executados mais de uma vez.
+•   Módulos que ignoram configurações.
+•   Configurações não persistidas.
+•   Erros silenciosos.
+•   Promises rejeitadas sem tratamento.
+•   Falhas após reinicialização.
+•   Problemas de cache.
+•   Condições de corrida.
+•   Vazamentos de memória.
+•   Processos bloqueados.
+•   Loops desnecessários.
+•   Conflitos entre módulos.
+•   Problemas de permissões.
+•   Falhas de hierarquia de cargos.
+•   Requisições excessivas à API do Discord.
+•   Tratamento inadequado de rate limits.
+•   Falhas de reconexão.
+•   Comportamentos inconsistentes entre servidores.
+Não capture erros apenas para ocultá-los. Corrija suas causas e implemente tratamento apropriado.
+
+KAGE  /  PROMPT MESTRE
+12
+12. Comunicação entre dashboard e bot
+Esta é uma prioridade crítica.
+Atualmente, existe histórico de módulos que são ativados pelo dashboard, mas continuam sendo
+considerados desativados pelo bot.
+Investigue todo o fluxo:
+Dashboard → API → validação → banco de dados → propagação da configuração → cache → runtime
+do bot → confirmação de aplicação.
+Garanta que exista uma fonte de verdade claramente definida para as configurações.
+Implemente, conforme a arquitetura existente:
+•   Persistência confiável.
+•   Invalidação de cache.
+•   Versionamento de configurações.
+•   Atualização dinâmica.
+•   Confirmação de recebimento.
+•   Confirmação de aplicação.
+•   Retentativas controladas.
+•   Reconciliação de estados.
+•   Idempotência.
+•   Recuperação após reinicialização.
+•   Prevenção de atualizações concorrentes inconsistentes.
+•   Isolamento de configurações por servidor.
+O dashboard deve diferenciar claramente:
+•   Desativado.
+•   Ativado e operacional.
+•   Salvando.
+•   Aguardando sincronização.
+•   Aplicando configuração.
+•   Erro de sincronização.
+•   Permissões insuficientes.
+•   Bot desconectado.
+•   Configuração incompleta.
+Não exiba uma funcionalidade como operacional se apenas sua configuração foi salva no banco de
+dados.
+13. Diagnóstico inteligente de módulos
+Crie uma ferramenta de diagnóstico que permita identificar por que determinada funcionalidade não
+está funcionando.
+
+KAGE  /  PROMPT MESTRE
+13
+Verifique, quando aplicável:
+•   Existência do bot no servidor.
+•   Permissões necessárias.
+•   Hierarquia de cargos.
+•   Existência dos canais selecionados.
+•   Existência dos cargos selecionados.
+•   Intents exigidas.
+•   Estado da conexão com o Discord.
+•   Disponibilidade do banco de dados.
+•   Estado do módulo.
+•   Versão da configuração salva.
+•   Versão aplicada pelo bot.
+•   Erros recentes.
+Apresente orientações específicas para resolução de cada problema.
+Sempre que seguro, disponibilize um botão para testar a funcionalidade sem executar ações
+prejudiciais no servidor.
+14. Comandos e interações do Discord
+Revise todos os comandos existentes.
+Garanta:
+•   Registro correto de slash commands.
+•   Descrições compreensíveis.
+•   Autocomplete quando apropriado.
+•   Validação de parâmetros.
+•   Controle de acesso.
+•   Verificação de permissões.
+•   Tratamento de interações demoradas.
+•   Respostas privadas quando necessárias.
+•   Mensagens de erro úteis.
+•   Cooldowns.
+•   Rate limiting.
+•   Compatibilidade com a versão da API utilizada.
+•   Consistência visual das respostas.
+Crie ou aprimore comandos de ajuda, diagnóstico e configuração, respeitando o escopo do projeto.
+Impeça que usuários sem autorização utilizem comandos administrativos.
+15. Moderação, automoderação e segurança
+Revise profundamente os sistemas existentes de:
+•   Advertências.
+
+KAGE  /  PROMPT MESTRE
+14
+•   Expulsões.
+•   Banimentos.
+•   Silenciamentos.
+•   Histórico de punições.
+•   Automoderação.
+•   Anti-spam.
+•   Anti-raid.
+•   Anti-nuke.
+•   Bloqueio de links.
+•   Filtros de palavras.
+•   Expressões regulares.
+•   Proteção contra menções abusivas.
+•   Proteção contra contas suspeitas.
+•   Verificação de membros.
+•   Listas de exceções.
+•   Registros de segurança.
+Caso algum desses recursos ainda não exista, avalie sua implementação conforme a especificação
+original, prioridade e viabilidade, sem comprometer sistemas já funcionais.
+Implemente mecanismos para reduzir falsos positivos, permitir revisão de ocorrências e proteger o
+servidor contra configurações equivocadas.
+Garanta que permissões de exceção não possam ser utilizadas para escalonamento indevido de
+privilégios.
+Adicione proteções contra punições em massa acidentais, automações recursivas e ações destrutivas
+disparadas por configurações incorretas.
+PARTE III — EMBEDS, TEMPLATES E
+AUTOMAÇÕES
+16. Correção da importação de templates JSON
+Investigue e corrija completamente o sistema de importação de templates JSON, incluindo os
+problemas relatados anteriormente.
+O sistema deve:
+•   Validar a sintaxe do JSON.
+•   Validar sua estrutura.
+•   Identificar propriedades incompatíveis.
+•   Informar campos ausentes.
+•   Mostrar a localização exata do erro.
+•   Informar quando valores excederem limites do Discord.
+•   Suportar os formatos documentados pelo Kage.
+
+KAGE  /  PROMPT MESTRE
+15
+•   Identificar versões antigas de templates.
+•   Migrar formatos antigos quando possível.
+•   Exibir pré-visualização antes da aplicação.
+•   Permitir edição antes da importação.
+•   Preservar os dados válidos em caso de erro.
+•   Impedir importações maliciosas ou excessivamente grandes.
+Estude a viabilidade de oferecer compatibilidade com formatos de ferramentas populares de criação
+de mensagens e embeds, documentando as limitações e sem prometer compatibilidade universal.
+Implemente testes de importação e exportação que confirmem que um template exportado pelo
+próprio Kage possa ser importado novamente sem perda de informações suportadas.
+17. Editor visual de mensagens e embeds
+Aprimore completamente o editor de mensagens do dashboard.
+Disponibilize, conforme os recursos suportados:
+•   Pré-visualização em tempo real.
+•   Editor visual.
+•   Editor JSON.
+•   Alternância entre os modos.
+•   Seleção de cores.
+•   Seleção de emojis.
+•   Suporte a variáveis dinâmicas.
+•   Campos reorganizáveis.
+•   Botões.
+•   Menus de seleção.
+•   Imagens.
+•   Thumbnails.
+•   Rodapés.
+•   Títulos.
+•   Descrições.
+•   Links.
+•   Contadores de caracteres.
+•   Validação de limites.
+•   Duplicação de componentes.
+•   Salvamento como template.
+•   Envio de mensagem de teste.
+Estude a integração com os componentes modernos disponibilizados pela API do Discord, incluindo
+Components V2 quando compatíveis com a arquitetura e o escopo do Kage.
+A pré-visualização deve representar fielmente o resultado esperado no Discord, deixando claras
+eventuais diferenças de renderização.
+
+KAGE  /  PROMPT MESTRE
+16
+18. Sistema de variáveis
+Crie ou padronize o sistema de variáveis dinâmicas para mensagens e automações.
+Inclua um seletor pesquisável de variáveis disponíveis, suas descrições e exemplos de resultado.
+Valide as variáveis conforme o contexto de execução.
+Variáveis inválidas devem gerar avisos antes do salvamento.
+Não utilize eval ou execução arbitrária de código para processar templates.
+19. Gerenciamento de templates
+Implemente uma biblioteca organizada de templates, quando compatível com o projeto.
+Permita:
+•   Criar.
+•   Editar.
+•   Duplicar.
+•   Renomear.
+•   Categorizar.
+•   Pesquisar.
+•   Importar.
+•   Exportar.
+•   Excluir com confirmação.
+•   Pré-visualizar.
+•   Consultar versões.
+•   Restaurar versões anteriores.
+Aplique controle de acesso e isolamento entre servidores.
+PARTE IV — GUIA DE INSTALAÇÃO E
+CONFIGURAÇÃO DO PROPRIETÁRIO
+20. Reestruturação completa da documentação
+Reescreva toda a documentação de instalação e configuração do Kage.
+A documentação deve ser suficiente para que o proprietário consiga instalar, configurar, hospedar,
+atualizar e diagnosticar o projeto sem depender constantemente de uma inteligência artificial ou de
+outro desenvolvedor.
+Separe claramente:
+•   Guia de instalação.
+•   Guia do proprietário.
+•   Guia de desenvolvimento.
+
+KAGE  /  PROMPT MESTRE
+17
+•   Guia de hospedagem.
+•   Guia do administrador de servidor.
+•   Guia de segurança.
+•   Guia de resolução de problemas.
+•   Referência de variáveis de ambiente.
+Evite explicações genéricas como "configure o Discord" ou "adicione as credenciais".
+Explique exatamente onde encontrar cada informação, para que serve, onde deve ser inserida e como
+verificar se está correta.
+21. Discord Developer Portal
+Crie um guia atualizado e detalhado de configuração da aplicação no Discord Developer Portal.
+Utilize a documentação oficial do Discord e verifique os nomes atuais das opções:
+https://discord.com/developers/applications
+Documente detalhadamente, quando aplicável:
+General Information
+•   Nome da aplicação.
+•   Application ID.
+•   Public Key.
+•   Descrição.
+•   Ícone.
+•   Informações públicas da aplicação.
+•   Configurações adicionais exigidas pelo Kage.
+Explique quais informações são públicas, quais são utilizadas pelo projeto e quais devem ser
+protegidas.
+Bot
+Explique:
+•   Criação e configuração do bot.
+•   Obtenção e redefinição do token.
+•   Armazenamento seguro do token.
+•   Configuração de bot público ou privado.
+•   Gateway Intents necessárias.
+•   Message Content Intent.
+•   Server Members Intent.
+•   Presence Intent.
+•   Necessidade de aprovação ou verificação pelo Discord, quando aplicável.
+Não instrua o proprietário a ativar todas as intents indiscriminadamente.
+Identifique quais módulos dependem de cada intent e quais são realmente necessárias.
+
+KAGE  /  PROMPT MESTRE
+18
+OAuth2
+Documente:
+•   Client ID.
+•   Client Secret.
+•   Redirect URLs.
+•   Escopos utilizados.
+•   Autenticação pelo Discord.
+•   URLs de callback.
+•   Configuração para localhost.
+•   Configuração para produção.
+•   Configuração em ambientes de testes.
+•   Erros comuns de redirecionamento.
+Identifique as URLs exatas exigidas pelo código atual do Kage.
+Não invente endpoints ou valores.
+Installation
+Explique:
+•   Contextos de instalação disponíveis.
+•   Configuração de Guild Install.
+•   User Install, caso seja suportado.
+•   Escopos necessários.
+•   Permissões necessárias.
+•   Geração do link de convite.
+•   Configuração de links personalizados, quando aplicável.
+Calcule e documente as permissões exigidas pelas funcionalidades reais do Kage.
+Não utilize Administrator como solução genérica para problemas de permissão.
+Endpoints adicionais
+Caso o projeto utilize esses recursos, explique como configurar:
+•   Interactions Endpoint URL.
+•   Event Webhooks.
+•   URLs de políticas.
+•   Termos de serviço.
+•   Política de privacidade.
+•   Configurações de integração.
+Não solicite configurações desnecessárias para a arquitetura adotada.
+
+KAGE  /  PROMPT MESTRE
+19
+22. Checklist do proprietário no Developer Portal
+Crie uma tabela ou checklist contendo, para cada configuração:
+•   Seção do Discord Developer Portal.
+•   Nome da opção.
+•   Valor esperado.
+•   Obrigatoriedade.
+•   Finalidade.
+•   Módulos dependentes.
+•   Forma de validação.
+•   Consequência de configuração incorreta.
+Diferencie claramente:
+•   Configurações obrigatórias.
+•   Configurações opcionais.
+•   Configurações exclusivas de produção.
+•   Configurações exclusivas de desenvolvimento.
+•   Configurações condicionadas a determinadas funcionalidades.
+Identifique explicitamente tudo que precisa ser realizado manualmente pelo proprietário.
+23. Variáveis de ambiente
+Audite todas as variáveis de ambiente efetivamente utilizadas pelo projeto.
+Crie ou atualize o arquivo .env.example, sem credenciais reais.
+Documente para cada variável:
+•   Nome exato.
+•   Finalidade.
+•   Origem do valor.
+•   Formato esperado.
+•   Obrigatoriedade.
+•   Valor de exemplo não sensível.
+•   Ambiente em que é utilizada.
+•   Consequências de valor inválido.
+Inclua as variáveis utilizadas pelo projeto para:
+•   Token do bot.
+•   Identificação da aplicação.
+•   OAuth2.
+•   Banco de dados.
+•   Sessões.
+•   Criptografia.
+•   URLs.
+
+KAGE  /  PROMPT MESTRE
+20
+•   Comunicação interna.
+•   Redis, caso utilizado.
+•   Webhooks.
+•   Logs.
+•   Monitoramento.
+•   Outros serviços existentes.
+Utilize os nomes reais definidos no código.
+Implemente validação das variáveis durante a inicialização, apresentando erros claros sem revelar
+segredos.
+24. Instalação local
+Crie um tutorial reproduzível para Windows e Linux.
+Inclua:
+•   Pré-requisitos.
+•   Versões suportadas.
+•   Instalação das dependências.
+•   Clonagem do repositório.
+•   Configuração das variáveis.
+•   Configuração do banco de dados.
+•   Execução de migrations.
+•   Registro de comandos.
+•   Inicialização do bot.
+•   Inicialização do backend.
+•   Inicialização do frontend.
+•   URLs de acesso.
+•   Validação do funcionamento.
+•   Encerramento e reinicialização dos serviços.
+Todos os comandos documentados devem corresponder aos scripts realmente disponíveis no projeto.
+Quando viável, automatize etapas repetitivas com scripts seguros de configuração.
+25. Assistente de instalação e diagnóstico
+Implemente, preferencialmente, um comando de diagnóstico equivalente a kage doctor, adaptado à
+stack existente.
+Esse sistema deve verificar:
+•   Versões das dependências.
+•   Variáveis de ambiente.
+•   Configuração do banco.
+•   Conectividade.
+•   Autenticação do bot.
+
+KAGE  /  PROMPT MESTRE
+21
+•   Configuração OAuth2.
+•   Serviços necessários.
+•   Portas utilizadas.
+•   Migrations pendentes.
+•   Configurações inconsistentes.
+•   Permissões verificáveis.
+•   Estado dos componentes.
+Apresente resultados objetivos e instruções específicas de correção.
+Não exiba tokens, senhas ou segredos no terminal.
+Caso seja criada uma interface visual de instalação, ela deve ser protegida, desabilitada após a
+configuração e jamais permanecer publicamente acessível em produção.
+26. Documentação de produção
+Documente corretamente:
+•   Processo de build.
+•   Deploy.
+•   Configuração de domínio.
+•   HTTPS.
+•   Reverse proxy, quando necessário.
+•   Banco de dados.
+•   Processos persistentes.
+•   Health checks.
+•   Reinicialização automática.
+•   Backups.
+•   Restauração.
+•   Atualizações.
+•   Rollback.
+•   Monitoramento.
+•   Rotação de credenciais.
+Caso existam opções gratuitas de hospedagem, avalie suas limitações, incluindo suspensão por
+inatividade e restrições de processos persistentes.
+Não prometa hospedagem gratuita permanente sem verificar as condições reais dos serviços.
+
+KAGE  /  PROMPT MESTRE
+22
+PARTE V — PAINEL EXCLUSIVO DO
+PROPRIETÁRIO
+27. Central administrativa global
+Crie ou aprimore um painel exclusivo para o proprietário do Kage, separado do dashboard dos
+administradores de servidores.
+O acesso deve ser controlado e validado pelo backend.
+Inclua, conforme a viabilidade e o escopo:
+•   Visão geral da infraestrutura.
+•   Status do bot.
+•   Status da API.
+•   Status do banco de dados.
+•   Estado dos workers.
+•   Servidores conectados.
+•   Métricas agregadas.
+•   Erros recentes.
+•   Eventos críticos.
+•   Versão em execução.
+•   Últimas atualizações.
+•   Diagnóstico de módulos.
+•   Configurações globais.
+•   Feature flags.
+•   Modo de manutenção.
+•   Auditoria administrativa.
+•   Status das integrações.
+Implemente ferramentas para identificar módulos com falhas generalizadas e configurações não
+sincronizadas.
+Evite disponibilizar informações privadas dos servidores sem necessidade operacional legítima.
+Não exponha credenciais no painel, mesmo para o proprietário.
+A identificação visual de uma conta como proprietária nunca deve substituir a autorização real no
+backend.
+PARTE VI — SEGURANÇA COMPLETA
+28. Segurança como requisito obrigatório
+Realize uma auditoria completa de segurança com base nas diretrizes existentes do projeto, OWASP
+Top 10 e OWASP ASVS, utilizando versões atuais e aplicáveis.
+
+KAGE  /  PROMPT MESTRE
+23
+O Kage não deve confiar em dados recebidos do frontend, do Discord, de webhooks ou de serviços
+externos sem validação.
+Revise e proteja contra:
+•   SQL Injection.
+•   NoSQL Injection.
+•   XSS.
+•   CSRF.
+•   SSRF.
+•   IDOR.
+•   BOLA.
+•   BFLA.
+•   RCE.
+•   Command Injection.
+•   Path Traversal.
+•   Prototype Pollution.
+•   Open Redirect.
+•   Session Fixation.
+•   Session Hijacking.
+•   Replay attacks.
+•   Mass Assignment.
+•   Escalonamento de privilégios.
+•   Vazamento de credenciais.
+•   Exposição de dados sensíveis.
+•   Brute force.
+•   Abuso de API.
+•   ReDoS.
+•   Dependências vulneráveis.
+•   Cross-tenant data access.
+•   Configurações inseguras de produção.
+Aplique proteções proporcionais à arquitetura utilizada.
+29. Autenticação e autorização
+Revise completamente o sistema de login pelo Discord.
+Garanta:
+•   Validação de state no OAuth2.
+•   PKCE quando aplicável.
+•   Sessões seguras.
+•   Cookies com atributos apropriados.
+•   Expiração de sessão.
+•   Revogação de acesso.
+
+KAGE  /  PROMPT MESTRE
+24
+•   Logout efetivo.
+•   Rotação de sessões.
+•   Proteção contra reutilização indevida.
+•   Verificação de permissões em endpoints.
+•   Revalidação de permissões administrativas.
+•   Isolamento entre servidores.
+Não confie em IDs de servidor, usuário ou cargo enviados pelo cliente como prova de autorização.
+Um administrador do servidor A jamais deve conseguir consultar ou modificar informações do
+servidor B sem autorização.
+A autorização deve ser aplicada a todas as rotas e operações sensíveis.
+30. Segurança de templates e automações
+Trate arquivos JSON, URLs, variáveis, expressões regulares, mensagens e configurações importadas
+como entradas não confiáveis.
+Implemente:
+•   Validação de schema.
+•   Limites de tamanho.
+•   Limites de profundidade.
+•   Limites de complexidade.
+•   Proteção contra processamento excessivo.
+•   Sanitização apropriada.
+•   Validação de URLs.
+•   Proteção contra SSRF quando houver requisições externas.
+•   Controle de menções.
+•   Prevenção de execuções arbitrárias.
+•   Limites de frequência.
+•   Prevenção de loops de automação.
+Expressões regulares configuráveis devem possuir proteções contra consumo excessivo de recursos.
+31. Segurança operacional
+Implemente ou revise:
+•   Rate limiting por usuário, servidor e endpoint.
+•   Security headers.
+•   Content Security Policy.
+•   CORS restritivo.
+•   Gestão de segredos.
+•   Privilégio mínimo.
+•   Auditoria de dependências.
+•   Proteção dos endpoints internos.
+
+KAGE  /  PROMPT MESTRE
+25
+•   Logs sem informações sensíveis.
+•   Autenticação entre serviços.
+•   Validação de assinaturas de webhooks.
+•   Proteção contra replay.
+•   Rotação de credenciais.
+•   Backups seguros.
+•   Tratamento seguro de erros de produção.
+Nenhuma credencial deve ser incluída no frontend, no repositório, nos logs ou na documentação
+pública.
+32. Testes ofensivos controlados
+Realize testes de segurança autorizados contra o próprio código e ambiente de desenvolvimento do
+Kage.
+Simule:
+•   Usuário comum tentando acessar funções administrativas.
+•   Administrador tentando acessar outro servidor.
+•   Alteração manual de IDs em requisições.
+•   Manipulação de parâmetros.
+•   Modificação de payloads.
+•   Requisições simultâneas.
+•   Reutilização de sessões inválidas.
+•   Configurações JSON maliciosas.
+•   Tentativas de injeção.
+•   Abuso de endpoints.
+•   Manipulação de permissões.
+•   Exploração de inconsistências de autorização.
+Utilize ambientes isolados, contas de teste e dados controlados.
+Corrija as vulnerabilidades identificadas e crie testes de regressão.
+Não declare que o sistema é invulnerável. Documente riscos residuais e limitações conhecidas.
+PARTE VII — BACKEND, BANCO E ARQUITETURA
+33. Qualidade arquitetural
+Revise a organização do código e aplique uma arquitetura consistente.
+Busque:
+•   Separação de responsabilidades.
+•   Serviços reutilizáveis.
+•   Tipagem adequada.
+
+KAGE  /  PROMPT MESTRE
+26
+•   Contratos claros de API.
+•   Validação centralizada.
+•   Tratamento padronizado de erros.
+•   Controle de acesso centralizado.
+•   Baixo acoplamento.
+•   Testabilidade.
+•   Facilidade de manutenção.
+•   Configurações compartilhadas de forma segura.
+Elimine código duplicado, código morto e soluções improvisadas quando houver justificativa técnica.
+Não introduza complexidade arquitetural desnecessária.
+34. Banco de dados
+Audite:
+•   Modelagem.
+•   Relacionamentos.
+•   Índices.
+•   Constraints.
+•   Integridade referencial.
+•   Migrations.
+•   Transações.
+•   Consultas lentas.
+•   Dados órfãos.
+•   Duplicações.
+•   Isolamento por servidor.
+•   Retenção de dados.
+Garanta que migrations não provoquem perda inesperada de informações.
+Crie estratégias de backup e recuperação antes de alterações destrutivas.
+35. Desempenho e escalabilidade
+Otimize o projeto para suportar crescimento futuro.
+Revise:
+•   Carregamento de páginas.
+•   Tamanho dos bundles.
+•   Renderizações desnecessárias.
+•   Requisições duplicadas.
+•   Cache.
+•   Consultas ao banco.
+•   Paginação.
+•   Processamento de eventos.
+
+KAGE  /  PROMPT MESTRE
+27
+•   Filas.
+•   Consumo de memória.
+•   Consumo de CPU.
+•   Reconexões.
+•   Chamadas à API do Discord.
+Utilize lazy loading, carregamento sob demanda e outras técnicas quando houver benefício
+mensurável.
+Avalie necessidades futuras de sharding, filas distribuídas e escalabilidade horizontal sem introduzir
+infraestrutura prematuramente.
+Respeite os limites da API do Discord.
+PARTE VIII — LOGS, MONITORAMENTO E
+AUDITORIA
+36. Sistema de logs profissional
+Padronize logs estruturados para:
+•   Bot.
+•   Backend.
+•   Autenticação.
+•   Segurança.
+•   Alterações de configurações.
+•   Sincronização.
+•   Automações.
+•   Banco de dados.
+•   Integrações.
+Inclua identificadores de correlação que permitam rastrear uma ação do dashboard até sua execução
+no bot.
+Não registre tokens, senhas, cookies ou conteúdo sensível desnecessário.
+37. Auditoria de alterações
+Registre ações administrativas relevantes contendo:
+•   Autor.
+•   Servidor afetado.
+•   Módulo afetado.
+•   Data e horário.
+•   Operação executada.
+•   Alterações relevantes.
+•   Resultado.
+
+KAGE  /  PROMPT MESTRE
+28
+•   Identificador da operação.
+Disponibilize filtros e pesquisa.
+Proteja os registros contra alterações e exclusões indevidas.
+38. Página de status
+Crie ou aprimore uma página de status que diferencie:
+•   Dashboard.
+•   API.
+•   Bot.
+•   Banco de dados.
+•   Processamento de tarefas.
+•   Integração com o Discord.
+Apresente estados reais, sem simular disponibilidade.
+Implemente health checks que não exponham detalhes sensíveis da infraestrutura.
+PARTE IX — TESTES E GARANTIA DE QUALIDADE
+39. Testes obrigatórios
+Implemente e execute testes apropriados para a stack existente.
+Inclua:
+•   Testes unitários.
+•   Testes de integração.
+•   Testes end-to-end.
+•   Testes de autorização.
+•   Testes de segurança.
+•   Testes de regressão.
+•   Testes de responsividade.
+•   Testes de acessibilidade.
+•   Testes de importação JSON.
+•   Testes de sincronização.
+•   Testes de concorrência.
+•   Testes de recuperação após falhas.
+•   Testes de build.
+Utilize ferramentas de automação de navegador, como Playwright, quando disponíveis e apropriadas.
+Teste visualmente todas as páginas relevantes, não apenas o código-fonte.
+
+KAGE  /  PROMPT MESTRE
+29
+40. Cenários críticos de aceite
+Cenário Resultado esperado
+Ativar módulo pelo dashboard Bot recebe e aplica a configuração
+Desativar módulo Funcionalidade deixa de operar
+Reiniciar bot Configurações permanecem válidas
+Bot desconectado Dashboard informa o estado real
+Importar JSON válido Importação concluída corretamente
+Importar JSON inválido Erro exato identificado
+Exportar e reimportar template Informações suportadas preservadas
+Salvar formulário inválido Campo incorreto destacado
+Canal excluído Diagnóstico e orientação exibidos
+Cargo excluído Configuração sinalizada como inválida
+Permissão insuficiente Motivo e resolução apresentados
+Acesso não autorizado Operação bloqueada pelo backend
+Acesso entre servidores Dados protegidos
+Cliques repetidos Operação não duplicada
+Falha temporária da API Recuperação controlada
+Alterações concorrentes Configuração consistente
+Acesso pelo celular Interface plenamente utilizável
+Instalação limpa Documentação permite configuração
+Variável obrigatória ausente Diagnóstico claro e seguro
+Não considere uma funcionalidade concluída apenas porque o código compila.
+41. Validação visual
+Verifique cada tela nos temas disponíveis e em diferentes resoluções.
+Confirme:
+•   Legibilidade.
+•   Alinhamento.
+•   Consistência.
+•   Funcionamento dos botões.
+•   Estados de carregamento.
+•   Estados de erro.
+•   Estados vazios.
+
+KAGE  /  PROMPT MESTRE
+30
+•   Navegação.
+•   Responsividade.
+•   Acessibilidade.
+•   Ausência de elementos quebrados.
+•   Ausência de erros relevantes no console.
+PARTE X — GITHUB, ENTREGA E MANUTENÇÃO
+42. Organização do repositório
+Revise e atualize:
+•   README.md.
+•   CHANGELOG.md.
+•   SECURITY.md.
+•   Documentação de instalação.
+•   Documentação do proprietário.
+•   Documentação de desenvolvimento.
+•   .env.example.
+•   .gitignore.
+•   Scripts de inicialização.
+•   Scripts de diagnóstico.
+•   Configurações de lint.
+•   Configurações de testes.
+•   Pipelines de CI/CD, quando aplicável.
+Garanta que arquivos de credenciais não sejam incluídos nos commits.
+43. Integração contínua
+Configure ou aprimore verificações automatizadas para:
+•   Lint.
+•   Formatação.
+•   Tipagem.
+•   Testes.
+•   Build.
+•   Auditoria de dependências.
+•   Detecção de segredos.
+•   Verificações de segurança.
+•   Validação de migrations, quando viável.
+Falhas críticas devem impedir a publicação de versões defeituosas.
+
+KAGE  /  PROMPT MESTRE
+31
+44. Commits e versionamento
+Organize alterações em commits claros e rastreáveis.
+Utilize mensagens descritivas, preferencialmente seguindo Conventional Commits.
+Antes de enviar alterações ao GitHub:
+•   Revise o diff completo.
+•   Verifique possíveis credenciais.
+•   Execute os testes disponíveis.
+•   Execute o build.
+•   Verifique alterações inesperadas.
+•   Preserve mudanças legítimas do proprietário.
+Realize commit e push ao repositório autorizado, caso exista acesso e isso esteja permitido.
+Não execute force push, não sobrescreva histórico e não altere configurações sensíveis do repositório
+sem autorização.
+PARTE XI — ORDEM DE EXECUÇÃO
+45. Prioridades
+P0 — Crítico
+•   Vulnerabilidades críticas.
+•   Falhas de autenticação e autorização.
+•   Comunicação entre dashboard e bot.
+•   Persistência e sincronização de módulos.
+•   Falhas que impedem a execução do bot.
+•   Corrupção ou perda de dados.
+P1 — Alta prioridade
+•   Importação JSON.
+•   Validação de formulários.
+•   Reestruturação do frontend.
+•   Componentes de seleção.
+•   Navegação e usabilidade.
+•   Correção dos módulos existentes.
+•   Documentação do proprietário.
+•   Configuração do Discord Developer Portal.
+P2 — Aprimoramento
+•   Onboarding.
+•   Diagnóstico inteligente.
+•   Painel do proprietário.
+
+KAGE  /  PROMPT MESTRE
+32
+•   Editor de mensagens.
+•   Performance.
+•   Responsividade.
+•   Acessibilidade.
+•   Logs e monitoramento.
+P3 — Evolução
+•   Novas funcionalidades complementares.
+•   Automações avançadas.
+•   Expansão da biblioteca de templates.
+•   Preparação para escalabilidade futura.
+•   Refinamentos adicionais de experiência.
+A prioridade não autoriza abandonar requisitos. Ela determina a ordem mais segura de execução.
+46. Autonomia de desenvolvimento
+Trabalhe com autonomia e continuidade.
+Não interrompa o desenvolvimento para solicitar aprovação de decisões pequenas ou facilmente
+reversíveis.
+Quando encontrar um problema:
+1.   Investigue sua causa.
+2.   Determine uma solução apropriada.
+3.   Implemente a correção.
+4.   Execute os testes.
+5.   Verifique possíveis regressões.
+6.   Documente a alteração.
+7.   Continue para o próximo requisito.
+Se houver um bloqueio real de acesso, credenciais, permissões ou infraestrutura, documente-o e
+continue executando as demais tarefas possíveis.
+Não invente resultados de testes ou declare ter acessado ferramentas indisponíveis.
+Não deixe TODOs, placeholders, dados simulados ou funcionalidades pela metade sem registrar
+explicitamente a justificativa.
+47. Critérios finais de entrega
+O projeto somente poderá ser considerado concluído dentro do escopo quando:
+•   O frontend estiver consistente, profissional e intuitivo.
+•   Os componentes estiverem funcionais e padronizados.
+•   O bot estiver operacional.
+•   Os módulos existentes estiverem testados.
+•   O dashboard e o bot estiverem sincronizados.
+•   Os formulários apresentarem erros específicos.
+
+KAGE  /  PROMPT MESTRE
+33
+•   A importação e exportação de templates funcionarem.
+•   As permissões estiverem devidamente verificadas.
+•   O isolamento entre servidores estiver validado.
+•   A documentação de instalação estiver completa.
+•   O guia do Discord Developer Portal estiver atualizado.
+•   As ações manuais do proprietário estiverem documentadas.
+•   O build estiver funcionando.
+•   Os testes críticos estiverem aprovados.
+•   Não houver vulnerabilidades críticas conhecidas sem tratamento.
+•   As alterações estiverem versionadas.
+•   Nenhuma funcionalidade existente tiver sido removida injustificadamente.
+48. Relatório final obrigatório
+Ao concluir, apresente um relatório contendo:
+•   Funcionalidades aprimoradas.
+•   Bugs encontrados.
+•   Bugs corrigidos.
+•   Alterações realizadas no frontend.
+•   Alterações realizadas no bot.
+•   Alterações realizadas no backend.
+•   Vulnerabilidades identificadas.
+•   Correções de segurança.
+•   Testes executados e seus resultados.
+•   Arquivos e documentações criados.
+•   Alterações de dependências.
+•   Migrations realizadas.
+•   Commits realizados.
+•   Limitações e riscos residuais.
+•   Pendências que exigem intervenção manual.
+•   Checklist exclusivo do proprietário.
+Inclua uma seção intitulada "O que o proprietário precisa fazer agora", explicando exatamente
+quais configurações precisam ser realizadas no Discord Developer Portal, na hospedagem, no banco
+de dados ou nas variáveis de ambiente.
+Se nenhuma ação manual for necessária, informe isso somente após verificar efetivamente as
+configurações disponíveis.
+
+KAGE  /  PROMPT MESTRE
+34
+ORDEM FINAL
+Não trate o Kage como um projeto experimental, um MVP descartável ou um simples bot de Discord.
+Trate-o como um produto comercial de alto padrão, que poderá ser utilizado por comunidades
+grandes e que precisa transmitir confiança, estabilidade, segurança e profissionalismo.
+Cada botão deve ter uma função. Cada configuração deve produzir um resultado verificável. Cada erro
+deve ser compreensível. Cada operação sensível deve ser autorizada. Cada funcionalidade crítica deve
+ser testada.
+Não entregue apenas uma interface bonita sobre sistemas quebrados.
+Execute a evolução completa do projeto existente, utilizando os recursos disponíveis, preservando sua
+identidade e buscando o maior padrão possível de qualidade técnica e experiência do usuário.

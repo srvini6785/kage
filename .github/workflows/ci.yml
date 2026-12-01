@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run doctor
+      - run: npm run check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --omit=dev
+      - run: npm run release-manifest
+      - run: npm run build
+      - run: npm run verify-release
+      - run: npm run migrate -- --dry-run
+      - run: npm run traceability
+      # Detecção de segredos e validação de migrações reais dependem de integração externa não disponível aqui.

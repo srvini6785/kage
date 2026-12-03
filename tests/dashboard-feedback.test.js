@@ -61,6 +61,7 @@ test('Erros de importação destacam o arquivo e mostram o caminho JSON sem alte
 test('Configuração antiga pode ativar um módulo e a leitura seguinte do bot confirma a mesma versão',async()=>{
   let row={guildId:'guild',version:7,settings:{modules:{levels:'observe'},paused:true},auditOutbox:[]};
   const configs={
+    findOne(filter){ assert.equal(filter.guildId,row.guildId); return {lean:async()=>structuredClone(row)}; },
     findOneAndUpdate(filter,update){
       assert.equal(filter.guildId,row.guildId);
       if(update.$set){

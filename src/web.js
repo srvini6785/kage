@@ -29,7 +29,7 @@ async function discordFetch(path, token) {
   requireThat(result.ok, result.status === 429 ? 'KAGE-RATE-LIMIT' : 'KAGE-DISCORD', result.status === 429 ? 'Discord limitou as consultas. Aguarde antes de tentar novamente.' : 'Sessão ou consulta ao Discord indisponível.', result.status === 401 ? 401 : 503);
   try { return await result.json(); } catch { throw new KageError('KAGE-DISCORD', 'Resposta inesperada do Discord. Tente novamente.', 503); }
 }
-export function createWeb({ client, env, store, resolveContext = context, receipts, sessionEpochs=SessionEpoch }) {
+export function createWeb({ client, configRuntime, env, store, resolveContext = context, receipts, sessionEpochs=SessionEpoch }) {
   const app = express();
   const isHttps = String(env.PUBLIC_ORIGIN||'').startsWith('https://');
   const secureCookie = isHttps || env.EMBEDDED_PREVIEW === 'true';
@@ -148,9 +148,12 @@ export function createWeb({ client, env, store, resolveContext = context, receip
   app.get('/api/guilds/:guildId/state', async (req, res, next) => {
     try {
       const ctx = req.kage, guildId = ctx.guild.id;
-      const allTickets = await Ticket.find({ guildId }).sort({ createdAt: -1 }).limit(200).lean();
-      const [logs, profiles, channels, roles] = await Promise.all([Audit.find({ guildId, expiresAt: { $gt: new Date() } }).sort({ createdAt: -1 }).limit(60).lean(), Profile.find({ guildId }).sort({ xp: -1 }).limit(20).lean(), ctx.guild.channels.fetch(), ctx.guild.roles.fetch()]);
-      res.json({ config:dashboardConfig(ctx), guild: { id: guildId, name: ctx.guild.name, memberCount: ctx.guild.memberCount,features:ctx.guild.features }, scopes:ctx.dashboardScopes,logs: (ctx.dashboardScopes?.includes('audit')?logs:[]).map(l => ({ id: l.correlationId, action: l.action, actorId: l.actorId, targetId: l.targetId, result: l.result, createdAt: l.createdAt })), tickets: allTickets.filter(t => ticketAllowed(ctx, t)), profiles: profiles.map(p => ({ userId: p.userId, xp: p.xp, wallet: p.wallet, level: levelForXp(p.xp) })), channels: [...channels.values()].filter(c=>c&&ctx.actor.permissionsIn(c).has('ViewChannel')&&ctx.me.permissionsIn(c).has('ViewChannel')).map(c => ({ id: c.id, name: c.name, type: c.type })), roles: [...roles.values()].filter(r => !r.managed && r.id !== guildId).map(r => ({ id: r.id, name: r.name, position: r.position })), botPosition: ctx.me.roles.highest.position, discordReady: client.isReady() });
+      const ticketFilter = ctx.actor.id === ctx.guild.ownerId ? {guildId} : {
+        guildId, $or: [{ownerId:ctx.actor.id}, {supportRoleId:{$in:[...ctx.actor.roles.cache.keys()]}}]
+      };
+      const allTickets = await Ticket.find(ticketFilter).sort({ createdAt: -1 }).limit(200).lean();
+      const [logs, profiles, channels, roles] = await Promise.all([ctx.dashboardScopes?.includes('audit') ? Audit.find({ guildId, expiresAt: { $gt: new Date() } }).sort({ createdAt: -1 }).limit(60).lean() : [], ctx.actor.id === ctx.guild.ownerId || ctx.actor.permissions?.has('ManageGuild') ? Profile.find({ guildId }).sort({ xp: -1 }).limit(20).lean() : [], ctx.guild.channels.fetch(), ctx.guild.roles.fetch()]);
+      res.json({ sync:await configRuntime?.check(guildId,ctx.config.version), config:dashboardConfig(ctx), guild: { id: guildId, name: ctx.guild.name, memberCount: ctx.guild.memberCount,features:ctx.guild.features }, scopes:ctx.dashboardScopes,logs: (ctx.dashboardScopes?.includes('audit')?logs:[]).map(l => ({ id: l.correlationId, action: l.action, actorId: l.actorId, targetId: l.targetId, result: l.result, createdAt: l.createdAt })), tickets: allTickets.filter(t => ticketAllowed(ctx, t)), profiles: profiles.map(p => ({ userId: p.userId, xp: p.xp, wallet: p.wallet, level: levelForXp(p.xp) })), channels: [...channels.values()].filter(c=>c&&ctx.actor.permissionsIn(c).has('ViewChannel')&&ctx.me.permissionsIn(c).has('ViewChannel')).map(c => ({ id: c.id, name: c.name, type: c.type })), roles: [...roles.values()].filter(r => !r.managed && r.id !== guildId).map(r => ({ id: r.id, name: r.name, position: r.position })), botPosition: ctx.me.roles.highest.position, discordReady: client.isReady() });
     } catch(e) { next(e); }
   });
   app.put(['/api/guilds/:guildId/config','/api/guilds/:guildId/settings','/api/guilds/:guildId/security'], async (req, res, next) => {

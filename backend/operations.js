@@ -53,7 +53,7 @@ export async function wizardDiff(ctx,draft,{securityFn=checkSecurityPolicy,nativ
  return {...structure,builderVersion:1,tasks,diff,reviewConfig:{securityPolicy:tasks.find(t=>t.kind==='security-policy')?.policy||null,nativeRules:tasks.filter(t=>t.kind==='native-automod').map(t=>t.input.rule)},requiredPhrase:configuredPolicy||nativeRules.length?'APLICAR PROJETO':'APLICAR'};
 }
 function plannedMessageTargets(payload){return payload.tasks.filter(t=>t.kind==='channel'&&t.structureVersion===2).map(t=>t.channel.key);}
-export async function checkPreviewTasks(ctx,payload,{dashboardFn=authorizeDashboard}={}){for(const t of payload.tasks){if(payload.builderVersion===1&&ctx.dashboardScopes)await dashboardFn(ctx,taskScope(t));await checkTask(ctx,t,{plannedChannels:plannedMessageTargets(payload)});}}
+export async function checkPreviewTasks(ctx,payload,{dashboardFn=authorizeDashboard}={}){for(const t of payload.tasks){if(ctx.dashboardScopes)await dashboardFn(ctx,taskScope(t));await checkTask(ctx,t,{plannedChannels:plannedMessageTargets(payload)});}}
 export async function checkTask(ctx,task,{plannedChannels=[],assetFn=loadAsset}={}){
  requireThat(ctx.client.isReady(),'GUILD_NOT_READY','O Kage está desconectado.',409);
  requireThat(!ctx.config.settings.paused||(task.kind==='native-automod'&&task.input.action==='disable'),'GUILD_NOT_READY','As ações estão pausadas.',409);
@@ -100,8 +100,8 @@ export async function processQueuedOperation(client,id,{operations=Operation,aud
  try{
 let categoryId=plan.payload.categoryId;const categoryIds={...plan.payload.categoryIds},categoryHashes={},roleIds={...plan.payload.roleIds},channelIds={...plan.payload.channelIds};const resolved=t=>t.kind==='embed'&&t.channelKey?{...t,embed:{...t.embed,channelId:t.embed.channelId||channelIds[t.channelKey]||''}}:t.kind==='role-position'?{...t,roleId:t.roleId||roleIds[t.roleKey]}:t.structureVersion===2&&t.kind==='channel'?{...t,parentId:t.parentId||categoryIds[t.parentKey],parentHash:t.parentHash||categoryHashes[t.parentKey],...(t.overwrites?{overwrites:t.overwrites.map(o=>({...o,id:o.id||roleIds[o.roleKey]}))}:{})}:t.structureVersion===2&&t.overwrites?{...t,overwrites:t.overwrites.map(o=>({...o,id:o.id||roleIds[o.roleKey]}))}:t;
   try{const result=await runBatch(plan.payload.tasks,{
-   authorize:async t=>{if(plan.payload.scheduleId){const schedule=await Schedule.findOne({id:plan.payload.scheduleId,guildId:plan.guildId,version:plan.payload.scheduleVersion,cancelRequested:{$ne:true}}).lean();requireThat(schedule,'CONFLICT_VERSION','Agendamento cancelado ou alterado.',409);}const active=await operations.findOne({id,workerId,status:'running'}).lean();requireThat(active&&+new Date(active.leaseUntil)>Date.now(),'CONFLICT_VERSION','Lease da operação perdida; reconcilie antes de repetir.',409);const fresh=await contextFn(client,ctx.guild.id,ctx.actor.id,{manager:!plan.payload.dashboard&&plan.payload.access!=='moderation'});requireThat(fresh.config.version===plan.configVersion,'CONFLICT_VERSION','Configuração mudou.',409);if(plan.payload.dashboard){await dashboardFn(fresh,plan.payload.dashboardPath||taskScope(t));if(plan.payload.builderVersion===1)await dashboardFn(fresh,taskScope(t));}await checkTask(fresh,resolved(t));},
-   effect:async(t,index)=>{const fresh=await contextFn(client,ctx.guild.id,ctx.actor.id,{manager:!plan.payload.dashboard&&plan.payload.access!=='moderation'});requireThat(fresh.config.version===plan.configVersion,'CONFLICT_VERSION','Configuração mudou.',409);if(plan.payload.dashboard){await dashboardFn(fresh,plan.payload.dashboardPath||taskScope(t));if(plan.payload.builderVersion===1)await dashboardFn(fresh,taskScope(t));}await checkTask(fresh,resolved(t));
+   authorize:async t=>{if(plan.payload.scheduleId){const schedule=await Schedule.findOne({id:plan.payload.scheduleId,guildId:plan.guildId,version:plan.payload.scheduleVersion,cancelRequested:{$ne:true}}).lean();requireThat(schedule,'CONFLICT_VERSION','Agendamento cancelado ou alterado.',409);}const active=await operations.findOne({id,workerId,status:'running'}).lean();requireThat(active&&+new Date(active.leaseUntil)>Date.now(),'CONFLICT_VERSION','Lease da operação perdida; reconcilie antes de repetir.',409);const fresh=await contextFn(client,ctx.guild.id,ctx.actor.id,{manager:!plan.payload.dashboard&&plan.payload.access!=='moderation'});requireThat(fresh.config.version===plan.configVersion,'CONFLICT_VERSION','Configuração mudou.',409);if(plan.payload.dashboard){await dashboardFn(fresh,plan.payload.dashboardPath||taskScope(t));if(plan.payload.dashboardPath && plan.payload.dashboardPath!==taskScope(t))await dashboardFn(fresh,taskScope(t));}await checkTask(fresh,resolved(t));},
+   effect:async(t,index)=>{const fresh=await contextFn(client,ctx.guild.id,ctx.actor.id,{manager:!plan.payload.dashboard&&plan.payload.access!=='moderation'});requireThat(fresh.config.version===plan.configVersion,'CONFLICT_VERSION','Configuração mudou.',409);if(plan.payload.dashboard){await dashboardFn(fresh,plan.payload.dashboardPath||taskScope(t));if(plan.payload.dashboardPath && plan.payload.dashboardPath!==taskScope(t))await dashboardFn(fresh,taskScope(t));}await checkTask(fresh,resolved(t));
     if(t.kind==='logging-policy')return saveLogPolicy(fresh,t.policy);
     if(t.kind==='role-delete')return applyRoleDelete(fresh,t,id);
     if(t.kind==='rollback-resource')return applyRollback(fresh,t,id);
@@ -132,4 +132,17 @@ let categoryId=plan.payload.categoryId;const categoryIds={...plan.payload.catego
 }
 export function startOperationWorker(client,{operations=Operation,intervalMs=2000}={}){let busy=false;const tick=async()=>{if(busy||!client.isReady())return;busy=true;try{await operations.updateMany({kind:'dashboard-v2',status:'running',leaseUntil:{$lt:new Date()}},{$set:{status:'unknown','result.state':'unknown'}});const jobs=await operations.find({kind:'dashboard-v2',status:'queued'}).sort({createdAt:1}).limit(5).lean();for(const job of jobs)await processQueuedOperation(client,job.id,{operations});}catch{console.error('Kage worker: DATABASE_UNAVAILABLE');}finally{busy=false;}};const timer=setInterval(tick,intervalMs);timer.unref?.();void tick();return {tick,stop:()=>clearInterval(timer)};}
 
-function taskScope(t){if(t.kind==='moderation')return '/moderation';if(t.kind.includes('role'))return '/roles';if(t.kind.includes('security')||t.kind.includes('native'))return '/security';if(t.kind==='embed'||t.kind==='message-edit')return '/embeds';if(t.kind.includes('schedule')||t.kind==='event')return '/schedules';if(t.kind.includes('restore')||t.kind.includes('rollback'))return '/backup';if(t.kind==='access-config')return '/access';return '/wizard';}
+const taskRoutes = new Map([
+  ['moderation','/moderation'], ['moderation-policy','/moderation'], ['access-config','/access'],
+  ['role','/roles'], ['role-position','/roles'], ['role-delete','/roles'],
+  ['security-policy','/security'], ['native-automod','/security'], ['guild-invites','/security'],
+  ['member-automation','/members'], ['logging-policy','/logging'], ['settings-restore','/settings'],
+  ['rollback-resource','/rollback'], ['channel-mutation','/structure'],
+  ['server-message','/embeds'], ['embed','/embeds'], ['message-edit','/publications'],
+  ['schedule-config','/schedules'], ['event','/schedules'], ['category','/wizard'], ['channel','/wizard']
+]);
+export function taskScope(task) {
+  const path = taskRoutes.get(task.kind);
+  requireThat(path,'PERMISSION_MISSING','O tipo desta operação não possui uma política de acesso.');
+  return path;
+}

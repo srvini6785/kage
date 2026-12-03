@@ -9,7 +9,7 @@ export async function audit(ctx, action, result, extra = {}) {
   const cfg = ctx.config || await getConfig(ctx.guild.id);
   await Audit.create({ guildId: ctx.guild.id, actorId: ctx.actor.id, action, result, correlationId: extra.correlationId || randomUUID(), configVersion: cfg.version, expiresAt: retentionDate(cfg.settings.auditRetentionDays), ...extra });
 }
-export async function context(client, guildId, actorId, { manager = false } = {}) {
+export async function context(client, guildId, actorId, { manager = false, readConfig = getConfig } = {}) {
   requireThat(client.guilds.cache.has(guildId), 'GUILD_FORBIDDEN', 'Acesso indisponível neste servidor.', 403);
   const guild = await client.guilds.fetch({guild:guildId,force:true});
   // Membros frescos ainda calculam permissões a partir dos cargos da guilda.
@@ -17,7 +17,7 @@ export async function context(client, guildId, actorId, { manager = false } = {}
   const actor = await guild.members.fetch({ user: actorId, force: true }).catch(() => null);
   requireThat(actor && (!manager || canManageGuild(actor, guild.ownerId)), 'GUILD_FORBIDDEN', 'Acesso indisponível neste servidor.', 403);
   const me = await guild.members.fetchMe({ force: true });
-  return { client, guild, actor, me, config: await getConfig(guildId) };
+  return { client, guild, actor, me, config: await readConfig(guildId) };
 }
 export async function updateSettings(ctx, input) {
   requireThat(canManageGuild(ctx.actor, ctx.guild.ownerId), 'KAGE-PERMISSION', 'Acesso negado.');

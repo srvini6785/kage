@@ -96,3 +96,9 @@ O editor mantém a edição local diante de erros e associa cada problema ao cam
 ## Integração com a main em 01/12/2026
 
 A validação combina as mensagens em português e o caminho do campo no formulário com o resumo de até cinco erros. Os arquivos de documentação dos dois commits foram preservados e o manifesto foi regenerado.
+
+## Integração da configuração e revisão do procedimento 0.6.5
+
+A base é a main de 1 de dezembro. O runtime consulta a configuração por guilda e compara versões. Uma leitura concorrente mais antiga não pode desfazer a versão aplicada. A confirmação no painel atesta a leitura pelo bot, e as permissões do Discord continuam sujeitas à revalidação em cada efeito. Consultas de configuração existente dispensam upsert.
+
+A1: a atribuição anterior e o hit eram síncronos, portanto não se reproduziu interferência entre callbacks nesse intervalo. A duração agora é argumento da operação. A2/A3: mudanças cosméticas saem da contagem anti-nuke, e a janela de spam acompanha o autor entre canais do mesmo servidor. A4/A5: o roteamento exige escopo conhecido, inclusive para cada efeito de uma operação composta. A16: a busca por credenciais inicia no começo do identificador para evitar repetir a busca a cada caractere. A17: tickets são filtrados antes do limite, e listas individuais de XP e saldo ficam restritas a gestores. A9 e parte de A10 já existiam na main (revogação best-effort e health sem versão). A auditoria de falhas da revogação segue pendente.

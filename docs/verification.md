@@ -58,3 +58,7 @@ Passaram 76 testes locais de estrutura, construtor, moderação, navegação, ra
 ## Integração com a main em 01/12/2026
 
 Passaram os 236 testes locais, doctor, check, typecheck, traceability e migração em modo dry-run. O lint registrou zero erros e dez avisos de innerHTML. Discord e MongoDB reais ficaram fora desta execução.
+
+## Integração do painel, dezembro de 2026
+
+As regressões em tests/config-runtime.test.js, tests/event-windows.test.js, tests/route-boundaries.test.js e tests/component-fields.test.js exercitam cenários locais. A confirmação da versão representa a leitura e validação da configuração pelo runtime da guilda. O envio de mensagens, o OAuth2 real, as permissões por canal e os efeitos de moderação ainda precisam de validação em staging. Consulte a execução de CI do commit para o resultado da suíte e do build.

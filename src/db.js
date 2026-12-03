@@ -31,7 +31,16 @@ export async function connect(uri) {
   await Promise.all([Config, Audit, Ticket, Operation, Profile, Receipt, ...dashboardModels].map(m => m.init()));
 }
 export async function getConfig(guildId,configs=Config) {
-  const config=await configs.findOneAndUpdate({ guildId }, { $setOnInsert: { guildId, settings: defaults(), version: 1 } }, { upsert: true, new: true }).lean();
+  let config = await configs.findOne({guildId}).lean();
+  if (!config) {
+    try {
+      config = await configs.findOneAndUpdate({ guildId }, { $setOnInsert: { guildId, settings: defaults(), version: 1 } }, { upsert: true, new: true }).lean();
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      config = await configs.findOne({guildId}).lean();
+      if (!config) throw error;
+    }
+  }
   return {...config,settings:withSettingsDefaults(config.settings)};
 }
 export async function once(key, days = 1) {

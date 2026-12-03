@@ -1,3 +1,5 @@
+import {createConfigRuntime} from './core/config-runtime.js';
+import {spamWindowKey, countsAuditEntry} from './core/event-windows.js';
 import {describeModules} from '../public/module-status.js';
 import { Client, Events, GatewayIntentBits, PermissionFlagsBits as P, SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, AuditLogEvent, Partials } from 'discord.js';
 import {createEventLogger} from '../backend/event-logger.js';
@@ -39,6 +41,8 @@ export function createBot({ token, messageContent, guildMembers=false, reactions
   if(nativeEvents)intents.push(GatewayIntentBits.AutoModerationConfiguration,GatewayIntentBits.AutoModerationExecution);
   const client = new Client({ intents, partials:reactions?[Partials.Message,Partials.Channel,Partials.Reaction]:[], allowedMentions: { parse: [], repliedUser: false } });
   const security=createSecurityEngine({client,assessAI}),memberAutomation=createMemberAutomation(client),eventLogger=createEventLogger(client,logMaskKey);
+  const configRuntime = createConfigRuntime(client,getConfig);
+  client.on(Events.GuildDelete,guild=>configRuntime.forget(guild.id));
   const windows = new Map();
   const nukeWindow = new SlidingWindow({ windowMs: 300000, limit: 30 });
   const safeError = e => console.error('Kage evento:', e instanceof KageError ? e.code : 'KAGE-DEPENDENCY');
@@ -48,7 +52,7 @@ export function createBot({ token, messageContent, guildMembers=false, reactions
     if ((!i.isChatInputCommand() && !i.isButton()) || !i.inGuild()) return;
     try {
       await i.deferReply({ flags: MessageFlags.Ephemeral });
-      const ctx = await context(client, i.guildId, i.user.id);
+      const ctx = await context(client, i.guildId, i.user.id, {readConfig:configRuntime.read});
       if (i.isButton()) {
         const [action, id] = i.customId.split(':');
         if(action==='verify'){const r=await security.verify(i.guildId,i.user.id,id);await i.editReply({content:'Participação '+r.state+'.',components:[]});return;}
@@ -104,19 +108,21 @@ export function createBot({ token, messageContent, guildMembers=false, reactions
     try {
       const decision=await security.handle({type:'message',id:message.id,guildId:message.guild.id,userId:message.author.id,channelId:message.channelId,at:message.createdTimestamp,content:message.content,contentHash:hashPlan(message.content),mentions:new Set([...message.mentions.users.keys(),...message.mentions.roles.keys()]).size,roleIds:[...message.member?.roles.cache.keys()||[]],accountCreatedAt:message.author.createdTimestamp});
       if(decision.results?.some(r=>r.state==='confirmed'&&r.action==='delete'))return;
-      const config = await getConfig(message.guild.id);
+      const config = await configRuntime.read(message.guild.id);
       if (config.settings.paused) return;
       let spam = false;
       if (config.settings.modules.automod !== 'disabled') {
         const s = config.settings.automod;
         const windowKey = s.windowSeconds + ':' + s.maxMessages;
         if (!windows.has(windowKey)) windows.set(windowKey, new SlidingWindow({ windowMs: s.windowSeconds * 1000, limit: s.maxMessages }));
-        const hit = windows.get(windowKey).hit(message.guild.id + ':' + message.author.id + ':' + message.channelId, message.id);
+        const hit = windows.get(windowKey).hit(spamWindowKey(message.guild.id, message.author.id), message.id);
         if (hit.duplicate) return;
         spam = hit.exceeded || message.mentions.users.size + message.mentions.roles.size > s.maxMentions || message.mentions.everyone;
         if (spam && await once(message.guild.id + ':automod:' + message.id)) {
+          const observation = {guild: message.guild, actor: message.author, config};
+          await audit(observation, 'automod.spam', 'observed', { targetId: message.id });
+          if (config.settings.modules.automod !== 'enforce' || !config.settings.automod.deleteSpam) return;
           const ctx = await context(client, message.guild.id, message.author.id);
-          await audit(ctx, 'automod.spam', 'observed', { targetId: message.id });
           if (ctx.config.settings.modules.automod === 'enforce' && ctx.config.settings.automod.deleteSpam && !ctx.config.settings.paused) {
             requireThat(ctx.me.permissionsIn(message.channel).has(P.ManageMessages), 'KAGE-PERMISSION', 'Falta Gerenciar mensagens.');
             if (!ctx.actor.permissions.has(P.ManageMessages)) { await message.delete(); await audit(ctx, 'automod.delete', 'confirmed', { targetId: message.id }); }
@@ -136,20 +142,19 @@ export function createBot({ token, messageContent, guildMembers=false, reactions
   client.on(Events.GuildAuditLogEntryCreate,(entry,guild)=>{const category=auditedCategories.get(entry.action);if(category)void eventLogger({guildId:guild.id,id:entry.id,type:'admin.'+entry.action,category,actorId:entry.executorId,targetId:entry.targetId,at:entry.createdTimestamp}).catch(safeError);});
   if(guildMembers)client.on(Events.GuildUpdate,async(before,after)=>{if(before.premiumSubscriptionCount===after.premiumSubscriptionCount)return;try{const rows=await BoostGrant.find({guildId:after.id,state:'active'}).limit(500).lean();for(const row of rows){const member=await after.members.fetch({user:row.userId,force:true});await memberAutomation(member);}}catch(e){safeError(e);}});
   if(reactions)client.on(Events.MessageReactionAdd,async(reaction,user)=>{if(user.bot)return;try{if(reaction.partial)await reaction.fetch();const message=reaction.message;if(!message.guildId)return;const policy=await loadSecurity(message.guildId),v=policy.payload.verification;if(v.method==='reaction'&&v.state==='enforce'&&message.id===v.messageId&&message.channelId===v.channelId&&message.author?.id===client.user.id&&reaction.emoji.name==='✅'){const {nonce}=await security.challenge(message.guildId,user.id);await security.verify(message.guildId,user.id,nonce);}else{const member=await message.guild.members.fetch(user.id);await security.handle({type:'reaction',id:message.id+':'+user.id+':'+reaction.emoji.identifier,guildId:message.guildId,userId:user.id,channelId:message.channelId,at:Date.now(),accountCreatedAt:user.createdTimestamp,roleIds:[...member.roles.cache.keys()]});}}catch(e){safeError(e);}});
-  if(nativeEvents)client.on(Events.AutoModerationActionExecution,async event=>{try{const me=await event.guild.members.fetchMe({force:true});if(!me.permissions.has(P.ManageGuild))return;const eventId=hashPlan([event.ruleId,event.userId,event.messageId,event.alertSystemMessageId,event.action.type,event.messageId||event.alertSystemMessageId?null:Math.floor(Date.now()/5000)]);await SecurityDecision.create({guildId:event.guild.id,eventId,ruleId:'native:'+event.ruleId,targetId:event.userId,channelId:event.channelId,action:String(event.action.type),state:'confirmed',confidenceClass:'platform',evidenceIds:[event.messageId,event.alertSystemMessageId].filter(Boolean),correlationId:eventId,expiresAt:new Date(Date.now()+(await getConfig(event.guild.id)).settings.auditRetentionDays*86400000)});}catch(e){if(e.code!==11000)safeError(e);}});
+  if(nativeEvents)client.on(Events.AutoModerationActionExecution,async event=>{try{const me=await event.guild.members.fetchMe({force:true});if(!me.permissions.has(P.ManageGuild))return;const eventId=hashPlan([event.ruleId,event.userId,event.messageId,event.alertSystemMessageId,event.action.type,event.messageId||event.alertSystemMessageId?null:Math.floor(Date.now()/5000)]);await SecurityDecision.create({guildId:event.guild.id,eventId,ruleId:'native:'+event.ruleId,targetId:event.userId,channelId:event.channelId,action:String(event.action.type),state:'confirmed',confidenceClass:'platform',evidenceIds:[event.messageId,event.alertSystemMessageId].filter(Boolean),correlationId:eventId,expiresAt:new Date(Date.now()+(await configRuntime.read(event.guild.id)).settings.auditRetentionDays*86400000)});}catch(e){if(e.code!==11000)safeError(e);}});
   const monitored = new Set([AuditLogEvent.ChannelDelete, AuditLogEvent.RoleDelete, AuditLogEvent.MemberBanAdd, AuditLogEvent.MemberKick, AuditLogEvent.RoleUpdate, AuditLogEvent.WebhookCreate, AuditLogEvent.WebhookDelete]);
   client.on(Events.GuildAuditLogEntryCreate, async (entry, guild) => {
-    if (!monitored.has(entry.action) || !entry.executorId || !entry.targetId || entry.executorId === client.user?.id) return;
+    if (!monitored.has(entry.action) || !countsAuditEntry(entry, client.user?.id, AuditLogEvent.RoleUpdate)) return;
     try {
-      const config = await getConfig(guild.id);
+      const config = await configRuntime.read(guild.id);
       if (config.settings.modules.antinuke === 'disabled' || config.settings.paused) return;
       if (!await once(guild.id + ':audit:' + entry.id, 7)) return;
       const key = guild.id + ':' + entry.executorId + ':' + entry.action;
       // Apenas eventos recebidos agora; uma entrada antiga não conta como incidente atual.
       if (Math.abs(Date.now() - entry.createdTimestamp) > config.settings.antinuke.windowSeconds * 1000) return;
       const windowMs = config.settings.antinuke.windowSeconds * 1000;
-      nukeWindow.windowMs = windowMs;
-      const hit = nukeWindow.hit(key, entry.id);
+      const hit = nukeWindow.hit(key, entry.id, Date.now(), windowMs);
       if (hit.count < config.settings.antinuke.threshold) return;
       if (!await once(guild.id + ':alert:' + entry.executorId + ':' + Math.floor(Date.now() / 60000))) return;
       const ctx = { guild, actor: { id: entry.executorId }, config };
@@ -163,5 +168,5 @@ export function createBot({ token, messageContent, guildMembers=false, reactions
       }
     } catch(e) { safeError(e); }
   });
-  return { client, login: () => client.login(token) };
+  return { client, configRuntime, login: () => client.login(token) };
 }

@@ -89,3 +89,9 @@
 ## 0.2.0
 
 Assistente versionado, catálogos, editor v1/V2, sessão cifrada, schemas, idempotência, relatórios e documentação. Base original preservada.
+
+## Em integração · dezembro de 2026
+
+- Painel recebe versão confirmada pelo runtime do bot. A leitura de configuração existente evita gravar no banco.
+- Formulário de embeds identifica JSON inválido antes de salvar e atualiza títulos inicialmente vazios.
+- Ajustes de escopos por rota e efeito, consulta de tickets e exposição de saldos, contagem de spam por membro e alertas de alteração de permissões.

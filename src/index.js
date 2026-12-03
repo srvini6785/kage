@@ -21,7 +21,7 @@ try {
   await bot.login();
   const worker=startOperationWorker(bot.client);
   const scheduleTick=createScheduleRunner(bot.client),flushAudit=createAuditFlusher();const scheduleTimer=setInterval(()=>{scheduleTick().catch(()=>console.error('Kage scheduler: DATABASE_UNAVAILABLE'));flushAudit().catch(()=>console.error('Kage audit: DATABASE_UNAVAILABLE'));},15000);
-  const app = createWeb({ client: bot.client, env });
+  const app = createWeb({ client: bot.client, configRuntime:bot.configRuntime, env });
   const server = app.listen(Number(env.PORT || 3040), () => console.log('Painel Kage iniciado na porta ' + (env.PORT || 3040)));
   let cleaning = false;
   // Somente canais pertencentes a tickets fechados/expirados; conserva registro se falhar.

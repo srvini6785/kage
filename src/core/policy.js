@@ -39,15 +39,15 @@ export function validatePlan(plan, { guildId, actorId, version, now = Date.now()
   return plan;
 }
 export function levelForXp(xp) { return Math.floor(Math.sqrt(Math.max(0, xp) / 100)); }
-export function redactSecrets(value) { return String(value ?? '').replace(/[\w-]{20,}\.[\w-]{6}\.[\w-]{20,}/g, '[credencial ocultada]').replace(/https?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+/gi, '[webhook ocultado]').replace(/\b(?:Bearer|Bot)\s+[A-Za-z0-9._~+\/-]{20,}/g, '[token ocultado]').replace(/(mongodb(?:\+srv)?:\/\/)[^\s]+/gi, '[conexão ocultada]'); }
+export function redactSecrets(value) { return String(value ?? '').replace(/(?<![\w-])[\w-]{20,}\.[\w-]{6}\.[\w-]{20,}/g, '[credencial ocultada]').replace(/https?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+/gi, '[webhook ocultado]').replace(/\b(?:Bearer|Bot)\s+[A-Za-z0-9._~+\/-]{20,}/g, '[token ocultado]').replace(/(mongodb(?:\+srv)?:\/\/)[^\s]+/gi, '[conexão ocultada]'); }
 export function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 export function inertText(value) { return String(value ?? '').replace(/@(everyone|here)/gi, '@\u200b$1').slice(0, 1800); }
 export function retentionDate(days, now = Date.now()) { return new Date(now + days * 86_400_000); }
 
 export class SlidingWindow {
   constructor({ windowMs = 10_000, limit = 6, maxKeys = 20_000 } = {}) { this.windowMs = windowMs; this.limit = limit; this.maxKeys = maxKeys; this.entries = new Map(); }
-  hit(key, eventId, now = Date.now()) {
-    let list = (this.entries.get(key) || []).filter(e => e.at > now - this.windowMs);
+  hit(key, eventId, now = Date.now(), windowMs = this.windowMs) {
+    let list = (this.entries.get(key) || []).filter(e => e.at > now - windowMs);
     if (list.some(e => e.id === eventId)) return { exceeded: false, duplicate: true, count: list.length };
     list.push({ at: now, id: eventId });
     this.entries.delete(key); this.entries.set(key, list.slice(-this.limit - 1));

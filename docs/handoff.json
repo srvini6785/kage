@@ -251,5 +251,25 @@
     "scope": "Importação JSON, criação manual, permissões e leitura da configuração de módulos por guilda.",
     "mergedSuiteTests": 236,
     "liveDiscordVerified": false
+  },
+  "integracaoDezembro": {
+    "fontes": [
+      "Kage_Master_Prompt.pdf",
+      "PROMPT_MELHORIAS_KAGE_0.6.5.md"
+    ],
+    "tests": [
+      "tests/config-runtime.test.js",
+      "tests/event-windows.test.js",
+      "tests/route-boundaries.test.js",
+      "tests/component-fields.test.js"
+    ],
+    "staging": false,
+    "producao": false,
+    "pendencias": [
+      "Discord, OAuth2 e MongoDB reais",
+      "Validação visual e leitor de tela",
+      "Itens de arquitetura, infraestrutura e funcionalidades opcionais do Markdown",
+      "Integração final das cópias locais"
+    ]
   }
 }

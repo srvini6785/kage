@@ -102,3 +102,7 @@ A validação combina as mensagens em português e o caminho do campo no formul�
 A base é a main de 1 de dezembro. O runtime consulta a configuração por guilda e compara versões. Uma leitura concorrente mais antiga não pode desfazer a versão aplicada. A confirmação no painel atesta a leitura pelo bot, e as permissões do Discord continuam sujeitas à revalidação em cada efeito. Consultas de configuração existente dispensam upsert.
 
 A1: a atribuição anterior e o hit eram síncronos, portanto não se reproduziu interferência entre callbacks nesse intervalo. A duração agora é argumento da operação. A2/A3: mudanças cosméticas saem da contagem anti-nuke, e a janela de spam acompanha o autor entre canais do mesmo servidor. A4/A5: o roteamento exige escopo conhecido, inclusive para cada efeito de uma operação composta. A16: a busca por credenciais inicia no começo do identificador para evitar repetir a busca a cada caractere. A17: tickets são filtrados antes do limite, e listas individuais de XP e saldo ficam restritas a gestores. A9 e parte de A10 já existiam na main (revogação best-effort e health sem versão). A auditoria de falhas da revogação segue pendente.
+
+## Dependência WebSocket · 03/12/2026
+
+A CI 47176784983 passou nos 245 testes e interrompeu a entrega no npm audit de produção. Atualizamos a resolução transitiva de ws de 8.22.2 para 8.23.0 (MIT), mantendo a família 8 usada pelo discord.js. A instalação limpa da CI confere a integridade do pacote e repete a auditoria.

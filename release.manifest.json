@@ -9,7 +9,7 @@
     "AGENTS.md": "80b8d8ccd86b4b720fe56ead860a05fb49d639e6ebe90365993371f055f401dc",
     "backend/access.js": "aaa31d390d922eccc4b34d2ecc146d51a841a9da59c19256220da96be5afd19b",
     "backend/ai-provider.js": "3685346cf5a17773f3a1bc5ad27994d5afd115954ec3f8d30faa25ea443b85e6",
-    "backend/batch.js": "855178bc6c387bbeb0f7bc05052373f6ea95a8f82dbc6f304b061945cc1766e4",
+    "backend/batch.js": "be285b64dcd2ca7794b1621f85e679ed40a501b05df95b9357742c124b74cfbe",
     "backend/config-outbox.js": "b4916e4616867673e4e522c231068aa98ee7a5fc2861e03dfa117fe4a1834bef",
     "backend/emergency.js": "6124a01c87a463656492b7ebf9f14c16fa105d5ec81b9c6de313d28dccbc5fb6",
     "backend/event-logger.js": "238d0a8101afa1f94006c4feae98b6f6997c00a4e79ff09b1a8845269f3e1eed",
@@ -23,7 +23,7 @@
     "backend/moderation-options.js": "a1caea2ac3db0bf04e43fad81afbe80a9f1476c79156bba27a7cae54b549e66f",
     "backend/moderation.js": "e9f83cf858c92e09d75d0c5d385709c4582963fa395b8b146119130226198882",
     "backend/native-automod.js": "90030e940560e27404c2857c7801a3091a7e968dd3c98e483cf351b9f4c13209",
-    "backend/operations.js": "65c5b6e992a6bf5558dac9ac828b07bc1f49c242f7febe6b32ecf7d6b85e5f47",
+    "backend/operations.js": "035781b59841a0114a0c414f11d6185fcab616425975634bba0607dd3a5d2bd3",
     "backend/privacy.js": "630b42470a4ccf7e0a2e42204bfc2ac4709920ff22c2dc2101c8eeaddc0dd12a",
     "backend/recovery.js": "9cf3fed512d49a596b658ab691985d1305acd6e1940e41a32019c89d53f86340",
     "backend/roles.js": "1abb0adbe4ed2e76577029887b9d4f225dfc2eb00d15982ffd6901966191d8c3",
@@ -120,7 +120,7 @@
     "src/core/policy.js": "7197b96115d36ad041a72741ea629727a8c969c4a18bff539772220652b798f8",
     "src/core/settings.js": "ba9a7c6701875850d65c71f16904147b77062de342b32cb9390e06e3346a54e0",
     "src/db.js": "60a1292cb258915d84528515de7ec5cca33c362c2b748083c19cbfab895a3e8f",
-    "src/index.js": "d8ef1e550c0e4b9a4fc4e1e73152e9b680c9d44c57c1f6159e5087b21d61fc49",
+    "src/index.js": "517892e6d65eacc7e77df1c7a52118f3be4107147aafcf2cc3088bb529d4b41d",
     "src/services.js": "961b8b03209ee1acb64d147efc507456ddf333c8123366d8cb82757e8feb3c00",
     "src/web.js": "d17849bc731580af17eb4c82a962c9e1ecb7da2f82460f62af0b066f94ce4233",
     "templates/complete-v2.json": "b26d50509fa3ab9fdb98b7cd98d907f1411cb1d677efe554847b1260fec17229",
@@ -187,6 +187,8 @@
     "src/core/environment.js": "34a3ec6198621c5b15c42614787423433f5c340bc914a8a4f026b35f4d13cb1e",
     "public/status.css": "a7f37a47abe18f07da830e3fb42eb5bd9733822d87a6ccb2a05088276f821880",
     "tests/platform-status.test.js": "7e40f118084df31757378ca8749627e1a18f2d89cbf8270615579db674c49174",
-    ".github/dependabot.yml": "b8cf21a7858ebbee7d838400bf0e23ea7b9d1811511a8c9741fe0bc1f0e7a4cd"
+    ".github/dependabot.yml": "b8cf21a7858ebbee7d838400bf0e23ea7b9d1811511a8c9741fe0bc1f0e7a4cd",
+    "backend/operation-pool.js": "d81ffd0b1ee9d1a14de5e4a7e55ff1a2184a18ebead720627d1af8b69dd66101",
+    "tests/operation-pool.test.js": "a46435b1d1ab9d71f0349ff84eca1e50146696551b9d5e4b3eb4747ee43ef96f"
   }
 }

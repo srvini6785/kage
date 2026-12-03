@@ -1,3 +1,4 @@
+import {operationPool} from './operation-pool.js';
 import {randomUUID} from 'node:crypto';
 import {PermissionFlagsBits as P} from 'discord.js';
 import {Operation} from '../src/db.js';
@@ -101,6 +102,7 @@ export async function launchOperation(client,ctx,id,confirmation='APLICAR',{oper
 export async function processQueuedOperation(client,id,{operations=Operation,auditFn=audit,contextFn=context,structureFn=applyStructure,dashboardFn=authorizeDashboard,prepareFn=prepareMessage,publicationFn=recordPublication}={}){
  const plan=await operations.findOne({id,kind:'dashboard-v2',status:'queued'}).lean();if(!plan)return false;
  if(plan.hash!==hashPlan(plan.payload)){await operations.updateOne({id,status:'queued'},{$set:{status:'failed'}});return false;}
+ return operationPool(client).run(plan.guildId, async()=>{
  const workerId=randomUUID(),claim=await operations.findOneAndUpdate({id,status:'queued'},{$set:{status:'running',workerId,leaseUntil:new Date(Date.now()+60000)}},{new:true});if(!claim)return false;
  const ctx={guild:{id:plan.guildId},actor:{id:plan.actorId}};
  const heartbeat=setInterval(()=>operations.updateOne({id,workerId,status:'running'},{$set:{leaseUntil:new Date(Date.now()+60000)}}).catch(()=>{}),10000);heartbeat.unref?.();
@@ -131,13 +133,57 @@ let categoryId=plan.payload.categoryId;const categoryIds={...plan.payload.catego
     const task=resolved(t),c=await fresh.guild.channels.fetch(task.embed.channelId),payload=await prepareFn(fresh,task.embed),msg=await c.send(payload);const publication=await publicationFn(fresh,task.embed,msg);return {resourceId:msg.id,channelId:c.id,publicationId:publication.id,kind:t.kind};
    },
    cancelled:async()=>Boolean((await operations.findOne({id,guildId:ctx.guild.id}).lean())?.cancelRequested),
-   checkpoint:async r=>{await operations.updateOne({id,guildId:ctx.guild.id,workerId,status:'running'},{$set:{status:'running',result:r,leaseUntil:new Date(Date.now()+60000)}});}
+   checkpoint:async r=>{const update=await operations.updateOne({id,guildId:ctx.guild.id,workerId,status:'running'},{$set:{status:'running',result:r,leaseUntil:new Date(Date.now()+60000)}});requireThat(update?.matchedCount!==0,'CONFLICT_VERSION','A execução perdeu a reserva da operação.',409);}
   });await operations.updateOne({id,guildId:ctx.guild.id,workerId,status:'running'},{$set:{status:result.state,result,leaseUntil:null}});await auditFn(ctx,'operation.execute',result.state,{correlationId:id});}
-  catch{await operations.updateOne({id,guildId:ctx.guild.id,workerId,status:'running'},{$set:{status:'unknown',leaseUntil:null}}).catch(()=>{});}
+  catch (error) {
+    const code = error?.name === 'MongoServerError' ? 'DATABASE_UNAVAILABLE' : 'KAGE-DEPENDENCY';
+    console.error('Kage worker',id,code);
+    const written = await operations.updateOne({id,guildId:ctx.guild.id,workerId,status:'running'},
+      {$set:{status:'unknown','result.state':'unknown','result.error':code,leaseUntil:null}});
+    if (written?.matchedCount === 1) {
+      await auditFn(ctx,'operation.execute','unknown',{correlationId:id,code});
+    }
+  }
 
  }finally{clearInterval(heartbeat);}return true;
+ });
 }
-export function startOperationWorker(client,{operations=Operation,intervalMs=2000,monitor}={}){let busy=false;const tick=async()=>{if(busy||!client.isReady())return;busy=true;monitor?.mark('operations','running');try{await operations.updateMany({kind:'dashboard-v2',status:'running',leaseUntil:{$lt:new Date()}},{$set:{status:'unknown','result.state':'unknown'}});const jobs=await operations.find({kind:'dashboard-v2',status:'queued'}).sort({createdAt:1}).limit(5).lean();for(const job of jobs)await processQueuedOperation(client,job.id,{operations});monitor?.mark('operations','ok');}catch{monitor?.mark('operations','error');console.error('Kage worker: DATABASE_UNAVAILABLE');}finally{busy=false;}};const timer=setInterval(tick,intervalMs);timer.unref?.();void tick();return {tick,stop:()=>clearInterval(timer)};}
+export function startOperationWorker(client,{operations=Operation,intervalMs=2000,monitor}={}) {
+  let busy=false;
+  const pool=operationPool(client);
+  async function tick() {
+    if (busy || !client.isReady()) return;
+    busy=true;
+    monitor?.mark('operations','running');
+    try {
+      await operations.updateMany({kind:'dashboard-v2',status:'running',leaseUntil:{$lt:new Date()}},
+        {$set:{status:'unknown','result.state':'unknown'}});
+      const active=pool.busyGuilds();
+      if (active.length < 4) {
+        const jobs=await operations.find({kind:'dashboard-v2',status:'queued',guildId:{$nin:active}})
+          .sort({createdAt:1,_id:1}).select('id guildId').limit(50).lean();
+        const guilds=new Set();
+        for (const job of jobs) {
+          if (guilds.has(job.guildId)) continue;
+          guilds.add(job.guildId);
+          void processQueuedOperation(client,job.id,{operations}).catch(()=>{
+            monitor?.mark('operations','error');
+            console.error('Kage worker: DATABASE_UNAVAILABLE',job.id);
+          });
+          if (guilds.size >= 4-active.length) break;
+        }
+      }
+      monitor?.mark('operations','ok');
+    } catch {
+      monitor?.mark('operations','error');
+      console.error('Kage worker: DATABASE_UNAVAILABLE');
+    } finally { busy=false; }
+  }
+  const timer=setInterval(tick,intervalMs);
+  timer.unref?.();
+  void tick();
+  return {tick,stop(){clearInterval(timer);return pool.drain();}};
+}
 
 const taskRoutes = new Map([
   ['moderation','/moderation'], ['moderation-policy','/moderation'], ['access-config','/access'],

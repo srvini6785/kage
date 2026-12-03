@@ -69,10 +69,10 @@ try {
     closing = true;
     clearInterval(cleanup);
     clearInterval(scheduleTimer);
-    worker.stop();
+    const drained = worker.stop();
     const timeout = setTimeout(()=>process.exit(1),10000);
     try {
-      await new Promise(resolve=>server.close(resolve));
+      await Promise.all([drained,new Promise(resolve=>server.close(resolve))]);
       await bot.client.destroy();
       await mongoose.disconnect();
       clearTimeout(timeout);

@@ -4,7 +4,7 @@
   "algorithm": "sha256",
   "files": {
     ".env.example": "8123c3c65578803a46662c118950c965481183a29bad4b3a4baf49641bc8c03e",
-    ".github/workflows/ci.yml": "ebc454f23cfce24a9512109b3bd45074362ac8fc9ecb49d50e485b61ca503284",
+    ".github/workflows/ci.yml": "7ec0ed7cf31a6cb13517463ed696e4e215b27e9b4a9de0bafa31e2e80923e02f",
     ".gitignore": "15e35358851ed3a91499387950909e0eb571040c5d328a8feac1fddc1a72fc35",
     "AGENTS.md": "80b8d8ccd86b4b720fe56ead860a05fb49d639e6ebe90365993371f055f401dc",
     "backend/access.js": "aaa31d390d922eccc4b34d2ecc146d51a841a9da59c19256220da96be5afd19b",
@@ -186,6 +186,7 @@
     "backend/platform-status.js": "ba34cb677a5d9246aa698ab2d14e756ee5d46bd56d61c57006ade8cfa995fce4",
     "src/core/environment.js": "34a3ec6198621c5b15c42614787423433f5c340bc914a8a4f026b35f4d13cb1e",
     "public/status.css": "a7f37a47abe18f07da830e3fb42eb5bd9733822d87a6ccb2a05088276f821880",
-    "tests/platform-status.test.js": "7e40f118084df31757378ca8749627e1a18f2d89cbf8270615579db674c49174"
+    "tests/platform-status.test.js": "7e40f118084df31757378ca8749627e1a18f2d89cbf8270615579db674c49174",
+    ".github/dependabot.yml": "b8cf21a7858ebbee7d838400bf0e23ea7b9d1811511a8c9741fe0bc1f0e7a4cd"
   }
 }

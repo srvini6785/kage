@@ -4,7 +4,7 @@
   "algorithm": "sha256",
   "files": {
     ".env.example": "8123c3c65578803a46662c118950c965481183a29bad4b3a4baf49641bc8c03e",
-    ".github/workflows/ci.yml": "7ec0ed7cf31a6cb13517463ed696e4e215b27e9b4a9de0bafa31e2e80923e02f",
+    ".github/workflows/ci.yml": "6249a58053d0d93d57eb6ab3709028427102e9b8ebfb5aa348a82b5764cc6233",
     ".gitignore": "15e35358851ed3a91499387950909e0eb571040c5d328a8feac1fddc1a72fc35",
     "AGENTS.md": "80b8d8ccd86b4b720fe56ead860a05fb49d639e6ebe90365993371f055f401dc",
     "backend/access.js": "aaa31d390d922eccc4b34d2ecc146d51a841a9da59c19256220da96be5afd19b",
@@ -109,7 +109,7 @@
     "scripts/check.js": "791d3093cb62c82f026cbd3b80be996f62e2d6ae5a2e724f665b03bc10f0c68a",
     "scripts/doctor.js": "0124f78eed1079c92fdc52dd2422f2e84a3f10dfbe282c35c4755812c16d21ef",
     "scripts/package.js": "88f21281f4dcb2acd927670f40f6b7a424f44040395e2a9944a64feed9f42b79",
-    "scripts/preview.js": "1a253a46d173a4979aa8d21a5d5a37c646e61a663dd3de0990ffb496de822d0e",
+    "scripts/preview.js": "30e7cec364cee8b87f4c6cd892161f59bc2a6e56604fe1fd932a539968dbd9c1",
     "scripts/register.js": "2fe6c689ee724ec87f38f85b1b3ea67a43f2d1886ebb10ef790898af0b59175d",
     "scripts/staging-audit.js": "ab328d2e6da8a336bcba4373d5f0252531a61ddbde5612f2abc4f9d7067f438a",
     "scripts/staging-check.js": "51cc9e2fe74089857d59833bb941e8796d2dd754e245ccf173fec62e5785be09",
@@ -189,6 +189,8 @@
     "tests/platform-status.test.js": "7e40f118084df31757378ca8749627e1a18f2d89cbf8270615579db674c49174",
     ".github/dependabot.yml": "b8cf21a7858ebbee7d838400bf0e23ea7b9d1811511a8c9741fe0bc1f0e7a4cd",
     "backend/operation-pool.js": "d81ffd0b1ee9d1a14de5e4a7e55ff1a2184a18ebead720627d1af8b69dd66101",
-    "tests/operation-pool.test.js": "a46435b1d1ab9d71f0349ff84eca1e50146696551b9d5e4b3eb4747ee43ef96f"
+    "tests/operation-pool.test.js": "a46435b1d1ab9d71f0349ff84eca1e50146696551b9d5e4b3eb4747ee43ef96f",
+    "scripts/demo-entry.js": "180ea230fa79592d73385a5ba8bc3472c124fe6fc354a557b3bc8dbf8d97c27c",
+    "tests/browser-smoke.js": "2a5c0f47e54f606a469ff3a3a0acdefcd7730bac9a40a13a523688dfd46c002a"
   }
 }

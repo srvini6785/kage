@@ -26,6 +26,9 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - name: Conferir páginas no Chrome
+        if: matrix.node == 24
+        run: node tests/browser-smoke.js
       - run: npm audit --omit=dev
       - run: npm run release-manifest
       - run: npm run build

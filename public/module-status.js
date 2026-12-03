@@ -14,7 +14,10 @@ export function savedModeMessage(state,requested,mode,version) {
   const summary=(moduleNames[requested] || requested)+' em '+modeNames[mode]+' · configuração v'+config.version+'.';
   if (config.settings.paused) return summary+' As ações estão pausadas nas configurações do servidor.';
   if (!state.discordReady) return summary+' A conexão do bot ao Discord ainda não foi confirmada.';
-  if (state.sync?.status === 'applied') return summary+' O bot confirmou a leitura desta versão.';
+  if (state.sync?.status === 'applied' && state.sync.appliedVersion === config.version) {
+    const issue = state.sync.issues?.[requested]?.[0];
+    return summary+' O bot confirmou a leitura desta versão.'+(issue ? ' '+issue.message : '');
+  }
   if (state.sync?.status === 'offline') return summary+' Sincronização pendente. O bot está desconectado.';
   if (state.sync?.status === 'error') return summary+' O bot não conseguiu ler a versão salva. Confira o diagnóstico e atualize.';
   if (state.sync?.status === 'changed') return summary+' Existe uma versão mais recente. Atualize o painel.';

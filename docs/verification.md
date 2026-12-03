@@ -7,6 +7,8 @@
 - A matriz do briefing de 85 páginas mantém 141 seções, das quais 47 parciais. O novo PDF e o Markdown ampliam esse escopo. Faltam, entre outros pontos, validação externa, revisão visual completa, histórico e restauração avançados de modelos e partes da infraestrutura e da automação.
 - Sem registro de comandos ou alterações em guildas reais. Login OAuth2, MongoDB real, permissões e efeitos no Discord aguardam o [roteiro de homologação](guia-proprietario.md). Consulte o Actions da revisão baixada para o resultado do empacotamento.
 
+O teste tests/settings-flow.test.js conecta o serviço de gravação à leitura do bot, à política do módulo e ao indicador da interface com modelos de banco simulados. A CI confere o manifesto do checkout antes de regenerar o manifesto da distribuição. O Git usa LF nos arquivos de texto para manter os hashes iguais no Windows.
+
 ## Histórico da versão 0.6.5
 
 18/11/2026 · Windows (win32) · Node.js 24.15.0 · base 0.6.4 preservada.

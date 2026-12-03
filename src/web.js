@@ -1,3 +1,4 @@
+import {needsMessageContentChange} from './core/settings.js';
 import {createPlatformMonitor, isPlatformOwner, platformStatus, statusPage} from '../backend/platform-status.js';
 import {GuildAccess,SessionEpoch} from '../backend/models.js';
 import {moduleDiagnostics} from '../backend/module-diagnostics.js';
@@ -178,7 +179,7 @@ export function createWeb({ client, configRuntime, monitor=createPlatformMonitor
   });
   app.put(['/api/guilds/:guildId/config','/api/guilds/:guildId/settings','/api/guilds/:guildId/security'], async (req, res, next) => {
     try {
-      if (env.ENABLE_MESSAGE_CONTENT !== 'true') requireThat(['automod', 'levels'].every(m => req.body.settings?.modules?.[m] === 'disabled'), 'KAGE-INTENT', 'AutoMod/XP exigem ENABLE_MESSAGE_CONTENT e a intent correspondente no portal.', 409);
+      if (env.ENABLE_MESSAGE_CONTENT !== 'true') requireThat(!needsMessageContentChange(req.kage.config.settings,req.body.settings), 'KAGE-INTENT', 'AutoMod/XP exigem ENABLE_MESSAGE_CONTENT e a intent correspondente no portal.', 409);
       res.json(await updateSettings(req.kage, req.body));
     } catch(e) { next(e); }
   });

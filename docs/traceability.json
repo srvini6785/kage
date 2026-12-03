@@ -4853,7 +4853,8 @@
       "tests/platform-status.test.js",
       "tests/operation-pool.test.js",
       "tests/browser-smoke.js",
-      "tests/settings-resources.test.js"
+      "tests/settings-resources.test.js",
+      "tests/settings-flow.test.js"
     ],
     "staging": false
   }

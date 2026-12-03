@@ -116,3 +116,5 @@ A matriz Node 22/24 inclui a auditoria das dependências de desenvolvimento. A e
 - A fila limita o paralelismo por cliente e serializa operações de cada servidor no processo. O teste de concorrência não comprova coordenação entre réplicas.
 - A rota /owner exige sessão válida, ID pessoal configurado e sessão não revogada. /status exibe apenas sinais operacionais. A falha de revogação OAuth gera aviso sem registrar o token.
 - O servidor de demonstração injeta a entrada local apenas no loopback. A execução integrada continua exigindo o backend. A distribuição usa os arquivos do manifesto verificado.
+
+- Sem Message Content, o painel continua permitindo desligar o modo afetado ou salvar mudanças independentes. Ativar ou trocar para outro modo ativo exige a intent. O aviso de confirmação informa o primeiro impedimento do módulo.

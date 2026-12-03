@@ -29,3 +29,10 @@ export function withSettingsDefaults(stored={}) {
   }
   return settings;
 }
+
+export function needsMessageContentChange(current,next) {
+  return ['automod','levels'].some(name=>{
+    const mode=next?.modules?.[name];
+    return mode && mode!=='disabled' && mode!==current?.modules?.[name];
+  });
+}

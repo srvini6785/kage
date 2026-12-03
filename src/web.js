@@ -1,4 +1,5 @@
 import {GuildAccess,SessionEpoch} from '../backend/models.js';
+import {moduleDiagnostics} from '../backend/module-diagnostics.js';
 import {authorizeDashboard,allowedScopes,dashboardConfig} from '../backend/access.js';
 import {privacyRoutes} from '../backend/privacy.js';
 import express from 'express';
@@ -18,7 +19,7 @@ import { parse } from '../bot-shared/schemas.js';
 import { fileURLToPath } from 'node:url';
 import { Config, Audit, Ticket, Profile, Operation, databaseReady } from './db.js';
 import { context, updateSettings, setupPayload, makePlan, executePlan, transcript, ticketAllowed, levelForXp } from './services.js';
-import { canManageBits, KageError, requireThat, redactSecrets } from './core/policy.js';
+import { canManageBits, KageError, requireThat } from './core/policy.js';
 
 const sameSecret = (a, b) => typeof a === 'string' && typeof b === 'string' && Buffer.byteLength(a) === Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const defaultInvitePermissions = '1099780156598';
@@ -153,7 +154,10 @@ export function createWeb({ client, configRuntime, env, store, resolveContext = 
       };
       const allTickets = await Ticket.find(ticketFilter).sort({ createdAt: -1 }).limit(200).lean();
       const [logs, profiles, channels, roles] = await Promise.all([ctx.dashboardScopes?.includes('audit') ? Audit.find({ guildId, expiresAt: { $gt: new Date() } }).sort({ createdAt: -1 }).limit(60).lean() : [], ctx.actor.id === ctx.guild.ownerId || ctx.actor.permissions?.has('ManageGuild') ? Profile.find({ guildId }).sort({ xp: -1 }).limit(20).lean() : [], ctx.guild.channels.fetch(), ctx.guild.roles.fetch()]);
-      res.json({ sync:await configRuntime?.check(guildId,ctx.config.version), config:dashboardConfig(ctx), guild: { id: guildId, name: ctx.guild.name, memberCount: ctx.guild.memberCount,features:ctx.guild.features }, scopes:ctx.dashboardScopes,logs: (ctx.dashboardScopes?.includes('audit')?logs:[]).map(l => ({ id: l.correlationId, action: l.action, actorId: l.actorId, targetId: l.targetId, result: l.result, createdAt: l.createdAt })), tickets: allTickets.filter(t => ticketAllowed(ctx, t)), profiles: profiles.map(p => ({ userId: p.userId, xp: p.xp, wallet: p.wallet, level: levelForXp(p.xp) })), channels: [...channels.values()].filter(c=>c&&ctx.actor.permissionsIn(c).has('ViewChannel')&&ctx.me.permissionsIn(c).has('ViewChannel')).map(c => ({ id: c.id, name: c.name, type: c.type })), roles: [...roles.values()].filter(r => !r.managed && r.id !== guildId).map(r => ({ id: r.id, name: r.name, position: r.position })), botPosition: ctx.me.roles.highest.position, discordReady: client.isReady() });
+      const sync = configRuntime ? await configRuntime.check(guildId, ctx.config.version) : {status:'unavailable', savedVersion:ctx.config.version, appliedVersion:null};
+      const issues = ctx.dashboardScopes.some(scope=>scope==='settings'||scope==='security')
+        ? moduleDiagnostics(ctx, channels, roles, env.ENABLE_MESSAGE_CONTENT==='true') : {};
+      res.json({ sync:{...sync,issues}, config:dashboardConfig(ctx), guild: { id: guildId, name: ctx.guild.name, memberCount: ctx.guild.memberCount,features:ctx.guild.features }, scopes:ctx.dashboardScopes,logs: (ctx.dashboardScopes?.includes('audit')?logs:[]).map(l => ({ id: l.correlationId, action: l.action, actorId: l.actorId, targetId: l.targetId, result: l.result, createdAt: l.createdAt })), tickets: allTickets.filter(t => ticketAllowed(ctx, t)), profiles: profiles.map(p => ({ userId: p.userId, xp: p.xp, wallet: p.wallet, level: levelForXp(p.xp) })), channels: [...channels.values()].filter(c=>c&&ctx.actor.permissionsIn(c).has('ViewChannel')&&ctx.me.permissionsIn(c).has('ViewChannel')).map(c => ({ id: c.id, name: c.name, type: c.type })), roles: [...roles.values()].filter(r => !r.managed && r.id !== guildId).map(r => ({ id: r.id, name: r.name, position: r.position })), botPosition: ctx.me.roles.highest.position, discordReady: client.isReady() });
     } catch(e) { next(e); }
   });
   app.put(['/api/guilds/:guildId/config','/api/guilds/:guildId/settings','/api/guilds/:guildId/security'], async (req, res, next) => {
@@ -191,7 +195,8 @@ export function createWeb({ client, configRuntime, env, store, resolveContext = 
     }
     if(!bodyError&&!(err instanceof KageError)&&/discord/i.test(err?.name||''))err=new KageError('KAGE-DISCORD','O Discord não respondeu como esperado. Tente novamente.',503);
     const known=bodyError||err instanceof KageError || Number.isInteger(err.status)&&typeof err.code==='string';
-    console.error('Kage HTTP:', bodyError?'SCHEMA_INVALID':known ? err.code : 'KAGE-DEPENDENCY', req.requestId, err.name||'Error', redactSecrets(String(err.message||'')).slice(0,160));
+    // Drivers e parsers podem incluir conteúdo enviado pelo usuário na mensagem original.
+    console.error('Kage HTTP:', bodyError?'SCHEMA_INVALID':err instanceof KageError ? err.code : 'KAGE-DEPENDENCY', req.requestId);
     if(!known&&['GET','HEAD'].includes(req.method)&&!/^\/(api|auth)(\/|$)/.test(req.path)&&String(req.get('accept')||'').includes('text/html'))return res.status(503).type('html').send('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="6"><title>Kage · reconectando</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#151112;color:#f4ece6;font-family:system-ui,sans-serif}main{max-width:420px;padding:32px;text-align:center}h1{color:#f26a21;font-size:1.35rem}p{line-height:1.6}</style><main><h1>O Kage está reconectando.</h1><p>O banco de dados não respondeu agora. Esta página tenta novamente em alguns segundos.</p></main></html>');
     res.status(known?err.status:503).json(errorEnvelope(err,req.requestId));
   });

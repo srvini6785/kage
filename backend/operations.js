@@ -53,7 +53,14 @@ export async function wizardDiff(ctx,draft,{securityFn=checkSecurityPolicy,nativ
  return {...structure,builderVersion:1,tasks,diff,reviewConfig:{securityPolicy:tasks.find(t=>t.kind==='security-policy')?.policy||null,nativeRules:tasks.filter(t=>t.kind==='native-automod').map(t=>t.input.rule)},requiredPhrase:configuredPolicy||nativeRules.length?'APLICAR PROJETO':'APLICAR'};
 }
 function plannedMessageTargets(payload){return payload.tasks.filter(t=>t.kind==='channel'&&t.structureVersion===2).map(t=>t.channel.key);}
-export async function checkPreviewTasks(ctx,payload,{dashboardFn=authorizeDashboard}={}){for(const t of payload.tasks){if(ctx.dashboardScopes)await dashboardFn(ctx,taskScope(t));await checkTask(ctx,t,{plannedChannels:plannedMessageTargets(payload)});}}
+export async function checkPreviewTasks(ctx,payload,{dashboardFn=authorizeDashboard}={}){
+ if(payload.dashboard && payload.dashboardPath)await dashboardFn(ctx,payload.dashboardPath);
+ const plannedChannels=plannedMessageTargets(payload);
+ for(const task of payload.tasks){
+  if(payload.dashboard||ctx.dashboardScopes)await dashboardFn(ctx,taskScope(task));
+  await checkTask(ctx,task,{plannedChannels});
+ }
+}
 export async function checkTask(ctx,task,{plannedChannels=[],assetFn=loadAsset}={}){
  requireThat(ctx.client.isReady(),'GUILD_NOT_READY','O Kage está desconectado.',409);
  requireThat(!ctx.config.settings.paused||(task.kind==='native-automod'&&task.input.action==='disable'),'GUILD_NOT_READY','As ações estão pausadas.',409);
@@ -87,8 +94,8 @@ export async function launchOperation(client,ctx,id,confirmation='APLICAR',{oper
  requireThat(plan&&!plan.cancelRequested&&plan.status==='preview'&&+new Date(plan.expiresAt)>Date.now()&&plan.configVersion===ctx.config.version&&plan.hash===hashPlan(plan.payload),'CONFLICT_VERSION','Prévia expirada, alterada ou já usada.',409);
  requireThat(confirmation===(plan.payload.requiredPhrase||'APLICAR'),'SECURITY_REVIEW_REQUIRED','Digite exatamente a frase de confirmação da prévia.',409);
  await checkPreviewTasks(ctx,plan.payload,{dashboardFn});await auditFn(ctx,'operation.confirm','requested',{correlationId:id});
- const claim=await operations.findOneAndUpdate({id,guildId:ctx.guild.id,actorId:ctx.actor.id,status:'preview',cancelRequested:{$ne:true}},{$set:{status:'queued'}},{new:true});requireThat(claim,'CONFLICT_VERSION','Operação já confirmada.',409);
- schedule(()=>processQueuedOperation(client,id,{operations,auditFn,contextFn,structureFn,dashboardFn,prepareFn,publicationFn}));return {ok:true,id,state:'queued',correlationId:id,message:'Execução iniciada. Acompanhe os resultados por item.'};
+ const claim=await operations.findOneAndUpdate({id,guildId:ctx.guild.id,actorId:ctx.actor.id,status:'preview',expiresAt:{$gt:new Date()},cancelRequested:{$ne:true}},{$set:{status:'queued'}},{new:true});requireThat(claim,'CONFLICT_VERSION','A prévia expirou, foi cancelada ou já foi confirmada.',409);
+ schedule(()=>processQueuedOperation(client,id,{operations,auditFn,contextFn,structureFn,dashboardFn,prepareFn,publicationFn}).catch(()=>console.error('Kage worker: DATABASE_UNAVAILABLE',id)));return {ok:true,id,state:'queued',correlationId:id,message:'Execução iniciada. Acompanhe os resultados por item.'};
 }
 
 export async function processQueuedOperation(client,id,{operations=Operation,auditFn=audit,contextFn=context,structureFn=applyStructure,dashboardFn=authorizeDashboard,prepareFn=prepareMessage,publicationFn=recordPublication}={}){

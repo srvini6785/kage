@@ -1,6 +1,8 @@
+import { overviewWorkspace } from './overview-ui.js';
+import { resourceSelect, bindResourcePickers } from './resource-picker.js';
 import {modeNames,savedModeMessage} from './module-status.js';
 import {showFeedback,clearFeedback} from './validation-feedback.js';
-import {navigationItems,canonicalPage,legacyPages,pageScope,pageAllowed} from './navigation.js';
+import {navigationItems,canonicalPage,legacyPages,pageScope,pageAllowed,searchDestinations} from './navigation.js';
 import { api } from './api.js';
 import { extension } from './extended.js';
 import { moduleInfo, actionNames } from './data.js';
@@ -31,8 +33,13 @@ function heading(title, subtitle, actions = '') { return '<div class="page-headi
 function button(text, action, primary = false, ico = '') { return '<button class="button' + (primary ? ' primary' : '') + '" data-action="' + action + '">' + (ico ? icon(ico) : '') + text + '</button>'; }
 function stateSelect(module) { const selected = data.config.settings.modules[module]; return '<div class="field"><label for="module-mode">Modo do módulo</label><select id="module-mode" name="mode">' + ['disabled', 'observe', 'enforce'].map(s => '<option value="' + s + '"' + (api.mode==='live' && api.messageContent===false && ['levels','automod'].includes(module) && s!=='disabled' && s!==selected?' disabled':'') + (s === selected ? ' selected' : '') + '>' + labels[s] + '</option>').join('') + '</select><small>Observação registra sinais. Execução permite os efeitos descritos nas regras do módulo.</small>'+(api.mode==='live' && api.messageContent===false && ['levels','automod'].includes(module)?'<small>A ativação requer a intent de conteúdo de mensagens no bot e no portal do Discord.</small>':'')+'</div>'; }
 function field(label, name, value, hint = '', min = 1, max = 1000) { return '<div class="field"><label for="field-' + name + '">' + label + '</label><input id="field-' + name + '" name="' + name + '" type="number" required min="' + min + '" max="' + max + '" value="' + esc(value) + '">' + (hint ? '<small>' + hint + '</small>' : '') + '</div>'; }
-function channelSelect(label, name, selected, category = false) { return '<div class="field"><label for="field-' + name + '">' + label + '</label><select id="field-' + name + '" name="' + name + '"><option value="">Não configurado</option>' + data.channels.filter(c => category ? c.type === 4 : c.type === 0).map(c => '<option value="' + esc(c.id) + '"' + (c.id === selected ? ' selected' : '') + '>' + (category ? '' : '# ') + esc(c.name) + '</option>').join('') + '</select></div>'; }
-function roleSelect() { return '<div class="field"><label for="support-role">Cargo de atendimento</label><select id="support-role" name="supportRoleId"><option value="">Selecione um cargo</option>' + data.roles.map(r => '<option value="' + esc(r.id) + '"' + (r.id === data.config.settings.tickets.supportRoleId ? ' selected' : '') + '>' + esc(r.name) + '</option>').join('') + '</select><small>Esse cargo poderá ver os tickets. Administradores do Discord também têm acesso.</small></div>'; }
+function channelSelect(label, name, selected, category = false) {
+  const options = data.channels.filter(channel => channel.type === (category ? 4 : 0));
+  return resourceSelect({name, label, selected, options, kind: category ? 'category' : 'channel'});
+}
+function roleSelect() {
+  return resourceSelect({name: 'supportRoleId', label: 'Cargo de atendimento', selected: data.config.settings.tickets.supportRoleId, options: data.roles, kind: 'role', hint: 'Este cargo e os administradores podem acessar os tickets.'});
+}
 function metric(label, value, ico, note, trend = '') { return '<div class="metric"><div class="metric-top"><span>' + label + '</span>' + icon(ico, 'metric-icon') + '</div><div class="metric-main"><span class="metric-value">' + value + '</span>' + (trend ? '<span class="metric-trend">' + trend + '</span>' : '') + '</div><div class="metric-note">' + note + '</div></div>'; }
 function moduleCard(key) {
   const m = moduleInfo[key], state = data.config.settings.modules[key];
@@ -54,11 +61,9 @@ function chart() {
   return '<div class="chart-wrap"><div class="chart-summary"><strong>' + num(values.reduce((a,b) => a+b,0)) + '</strong><span>' + (demo ? 'eventos ilustrativos' : 'eventos carregados · até 60') + '</span></div><svg class="chart" viewBox="0 0 320 135" role="img" aria-label="Eventos registrados nos últimos sete dias"><defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f26a21" stop-opacity=".22"/><stop offset="100%" stop-color="#f26a21" stop-opacity="0"/></linearGradient></defs>' + [28, 68, 108].map(y => '<path d="M15 ' + y + 'H310" stroke="#352b33" stroke-width=".6" stroke-dasharray="3 4"/>').join('') + '<path d="' + line + ' L300,112 L18,112Z" fill="url(#chart-fill)"/><path d="' + line + '" fill="none" stroke="#f28c4d" stroke-width="2" stroke-linejoin="round"/>' + points.map((p,i) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.5" fill="#f5a16d"/><text x="' + p[0] + '" y="132" text-anchor="middle">' + names[i] + '</text>').join('') + '</svg><div class="chart-legend"><span class="dot orange"></span>' + (demo ? 'Atividade de exemplo · 7 dias' : 'Amostra dos registros recentes') + '</div></div>';
 }
 function heroArt() { return '<svg class="hero-art" viewBox="0 0 280 280" aria-hidden="true"><circle class="orbit" cx="140" cy="140" r="109"/><circle class="orbit" cx="140" cy="140" r="88"/><path d="M140 17v246M17 140h246" stroke="#ce8d5340" stroke-dasharray="2 7"/><path d="m140 40 77 43v90l-77 51-77-51V83z" fill="#221d1b" stroke="#94613d"/><path d="m140 53 65 37v76l-65 43-65-43V90z" fill="#38291f" stroke="#b68049"/><path d="m91 89 34 22 15-13 15 13 34-22-9 61-40 37-40-37z" fill="#dd8a49"/><path d="m91 89 34 22-25 39zm98 0-34 22 25 39z" fill="#f5b377"/><path d="m100 150 25-39 15 14 15-14 25 39-40 37z" fill="#342621"/><path d="m110 138 23 8-11 9zm60 0-23 8 11 9z" fill="#ffcb8d"/><path d="m131 165 9-7 9 7-9 10z" fill="#cb8751"/><path d="m96 70 6-9 5 9-5 8zM211 189l4-7 4 7-4 6z" fill="#daaa75"/><circle cx="48" cy="116" r="3" fill="#e9ad74"/><circle cx="224" cy="68" r="2" fill="#e9ad74"/></svg>'; }
-function overview(){
- if(data.scopes&&!data.scopes.includes('settings')&&!data.scopes.includes('security'))return heading('Visão geral',esc(data.guild.name))+'<section class="panel"><div class="form-body"><h2>Seu acesso ao servidor</h2><p>As seções disponíveis seguem as permissões delegadas pelo proprietário.</p><p>'+data.scopes.map(esc).join(' · ')+'</p></div></section>';
- const active=Object.values(data.config.settings.modules).filter(x=>x!=='disabled').length,open=data.tickets.filter(t=>['open','opening','uncertain'].includes(t.state)).length;
- const destinations=[['builder','layout','Construtor de servidores','Estrutura, cargos, mensagens iniciais e segurança.','Abrir projeto'],['security','shield','Segurança','Políticas, AutoMod e registros de proteção.','Gerenciar'],['composer','message','Editor de embeds','Editor completo v1/V2 e histórico de publicações.','Abrir editor'],['tickets','ticket','Atendimento','Tickets, equipe responsável e transcrições.','Ver tickets']];
- return heading('Visão geral',esc(data.guild.name)+' · administração do servidor',button('Abrir construtor','builder',true,'plus'))+notice()+'<div class="workspace-stats">'+[['Membros',num(data.guild.memberCount)],['Módulos ativos',active],['Tickets abertos',open],['Configuração','v'+data.config.version]].map(([label,value])=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>').join('')+'</div><div class="workspace-overview"><section class="panel"><div class="panel-heading"><div><h2>Ferramentas do servidor</h2><p>Continue uma configuração ou abra um módulo.</p></div></div><div class="workspace-tools">'+destinations.filter(([page])=>pageAllowed(data.scopes,page)).map(([page,ico,title,desc,label])=>'<a class="workspace-tool" href="#'+page+'"><span class="workspace-tool-icon">'+icon(ico)+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="workspace-tool-action">'+label+icon('chevron')+'</span></a>').join('')+'</div></section><section class="panel"><div class="panel-heading"><div><h2>Atividade recente</h2><p>'+(api.mode==='demo'?'Registros ilustrativos':'Últimas ações disponíveis')+'</p></div><a class="text-link" href="#logs">Ver tudo</a></div><div class="activity-list">'+logRows(data.logs,true)+'</div></section></div><section class="panel workspace-module-status"><div class="panel-heading"><h2>Estado dos módulos</h2><a class="text-link" href="#settings">Configurar modos</a></div><div class="workspace-module-list">'+Object.entries(moduleInfo).map(([key,m])=>'<div><span>'+icon(m.icon)+m.name+'</span>'+stateBadge(data.config.settings.modules[key])+'</div>').join('')+'</div></section>';
+function overview() {
+  return heading('Visão geral', esc(data.guild.name)) + notice()
+    + overviewWorkspace(data, {mode:api.mode, stateBadge, activity: logRows(data.logs, true)});
 }
 function moduleAside(key) { const m = moduleInfo[key]; return '<aside class="panel"><div class="panel-heading"><h2>Como funciona</h2></div><div class="detail-list"><div class="big-icon">' + icon(m.icon) + '</div><h3>' + m.name + '</h3><p>' + m.detail + '</p><h3>O servidor é o limite</h3><p>Configurações, registros e dados pertencem a este servidor. A troca de servidor carrega outra configuração.</p><h3>Você escolhe o ritmo</h3><p>Comece em observação. Revise os resultados e habilite a execução quando a regra estiver ajustada.</p>' + (['automod','antinuke'].includes(key) ? '<div class="notice">' + (key === 'automod' ? 'Esta base usa regras de flood e menções. Não há classificador de IA ativo.' : 'O anti-nuke desta base detecta e alerta. Não remove cargos nem aplica banimentos automáticos.') + '</div>' : '') + '</div></aside>'; }
 function modulePage(key) {
@@ -89,10 +94,33 @@ function navigation() {
   $('#navigation').innerHTML = navItems.filter(([key])=>key==='_'||pageAllowed(data.scopes,key)).map(([key,label,ico]) => key === '_' ? '<div class="nav-label">' + label + '</div>' : '<a href="#' + key + '" class="nav-item' + (key === page ? ' active' : '') + '"' + (key === page ? ' aria-current="page"' : '') + '>' + icon(ico) + '<span>' + label + '</span>' + (key === 'tickets' ? '<span class="nav-number">' + data.tickets.filter(t => t.state === 'open').length + '</span>' : key === 'setup' ? '<span class="new-badge">BETA</span>' : '') + '</a>').join('');
 }
 function unknownSection() { return '<section class="panel" role="alert"><div class="form-body"><h1>Seção não encontrada</h1><p>Esta página não existe neste painel.</p><a class="button" href="#overview">Voltar à visão geral</a></div></section>'; }
-function closeNavigation(restoreFocus=false){$('#sidebar').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');if(restoreFocus)$('#menu-toggle').focus?.();}
+function closeNavigation(restoreFocus=false){
+ const wasOpen=$('#sidebar').classList.contains('open');
+ $('#sidebar').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');
+ $('#navigation-backdrop').hidden=true;document.body.classList.remove('navigation-open');
+ document.querySelector('.shell').inert=false;
+ if(restoreFocus&&wasOpen)$('#menu-toggle').focus?.();
+}
+function openNavigation(){
+ $('#sidebar').classList.add('open');$('#menu-toggle').setAttribute('aria-expanded','true');
+ $('#navigation-backdrop').hidden=false;document.body.classList.add('navigation-open');
+ document.querySelector('.shell').inert=true;
+ ($('#navigation [aria-current="page"]')||$('#server-switch')).focus?.();
+}
+function searchResults(query=''){
+ const results=searchDestinations(data?.scopes,query);
+ $('#search-results').innerHTML=results.length?results.map(([key,label,ico])=>'<a class="workspace-search-result" href="#'+key+'" data-search-destination="'+key+'">'+icon(ico)+'<span>'+esc(label)+'</span>'+icon('arrow')+'</a>').join(''):'<p class="search-empty">Nenhuma seção encontrada. Tente outro nome.</p>';
+ $('#search-count').textContent=results.length===1?'1 seção disponível':results.length+' seções disponíveis';
+}
+function openSearch(){
+ if($('#dialog').open||!data)return;
+ closeNavigation();
+ dialog('Ir para uma seção','<div class="workspace-search-field">'+icon('search')+'<input id="workspace-search-input" type="search" placeholder="Busque por canais, cargos, segurança…" aria-label="Buscar seção" aria-controls="search-results" autocomplete="off"></div><p class="search-help">Encontre uma ferramenta disponível para seu acesso.</p><p id="search-count" class="visually-hidden" role="status"></p><nav id="search-results" class="workspace-search-results" aria-label="Resultados da busca"></nav><p class="search-keyboard-hint">Tab para navegar <span>Esc para fechar</span></p>');
+ searchResults();$('#workspace-search-input').focus?.();
+}
 function shellLabels(){
   document.body.classList.toggle('auth-shell',!data);
-  const demo=api.mode==='demo',ready=api.discordReady??data?.discordReady,account=api.user?.username||(demo?'Marcos Vinicius':'Kage');
+  const demo=api.mode==='demo',ready=data?.discordReady??api.discordReady,account=api.user?.username||(demo?'Marcos Vinicius':'Kage');
   $('#connection-label').textContent=demo?'Ambiente de demonstração':ready?'Conectado ao Discord':'Conexão indisponível';
   $('#mode-pill').textContent=demo?'Demonstração':api.mode==='unavailable'?'Conexão não confirmada':api.user?'Conta conectada':'Entre com Discord';
   $('#sidebar-guild').textContent=data?.guild.name||'Nenhum servidor selecionado';
@@ -132,7 +160,7 @@ function renderPage() {
   const label = navItems.find(x => x[0] === page)?.[1] || 'Conheça o Kage';
   $('#breadcrumb-page').textContent = label;
   $('#sidebar-guild').textContent = data.guild.name;
-  $('#sidebar').classList.remove('open');
+  closeNavigation();
   shellLabels();
   navigation();
   document.title = 'Kage · ' + $('#breadcrumb-page').textContent;
@@ -237,13 +265,28 @@ document.addEventListener('input', e => {
 });
 $('#dialog-close').addEventListener('click', closeDialog);
 $('#dialog').addEventListener('click', e => { if(e.target === $('#dialog')) { const r = e.target.getBoundingClientRect(); if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog(); } });
-$('#menu-toggle').addEventListener('click',()=>{const opened=$('#sidebar').classList.toggle('open');$('#menu-toggle').setAttribute('aria-expanded',String(opened));});
+$('#menu-toggle').addEventListener('click',()=>$('#sidebar').classList.contains('open')?closeNavigation(true):openNavigation());
+$('#sidebar-close').addEventListener('click',()=>closeNavigation(true));
+$('#navigation-backdrop').addEventListener('click',()=>closeNavigation(true));
+$('#workspace-search').addEventListener('click',openSearch);
+window.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&data){e.preventDefault();openSearch();}
+ if(e.key==='Tab'&&$('#sidebar').classList.contains('open')){
+  const items=[...$('#sidebar').querySelectorAll('a[href],button:not([disabled])')].filter(el=>el.getClientRects?.().length);
+  const first=items[0],last=items.at(-1);
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
+ }
+});
+window.addEventListener('resize',()=>{if(window.innerWidth>1080)closeNavigation();});
+document.addEventListener('input',e=>{if(e.target.id==='workspace-search-input')searchResults(e.target.value);});
+document.addEventListener('click',e=>{if(e.target.closest('[data-search-destination]'))closeDialog();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sidebar').classList.contains('open')){e.preventDefault();closeNavigation(true);}});
 $('#refresh').addEventListener('click', async () => { $('#refresh').classList.add('spinner'); try { if(data) await reload(); else if(await init()===false)return; toast('Dados atualizados.'); } catch(e) { toast(e.message); } finally { $('#refresh').classList.remove('spinner'); } });
 $('#server-switch').addEventListener('click', () => { if(!guilds.length) return; dialog('Escolha seu servidor', '<p>Cada servidor tem suas próprias configurações e registros.</p>' + guilds.map(g => '<button class="server-option" data-guild="' + esc(g.id) + '"><span class="server-avatar">' + esc(g.name[0]) + '</span><span><strong>' + esc(g.name) + '</strong><br><small>' + num(g.memberCount) + ' membros' + (g.id === currentId ? ' · selecionado' : '') + '</small></span></button>').join('')); });
 $('#account').addEventListener('click', () => api.mode === 'demo' ? dialog('Conta de demonstração', '<p>Você está explorando dados ilustrativos. Nenhuma conta do Discord foi conectada.</p><p>A versão instalada do bot usa login pelo Discord e verifica as permissões de cada servidor.</p>' + button('Conhecer a base','close-dialog')) : api.user?dialog('Conta conectada', '<p>Conectado como ' + esc(api.user.username) + '.</p><div class="form-actions"><a class="button primary" href="#overview">Abrir painel</a><button class="button" id="logout">Sair da conta</button></div>'):dialog('Entre com Discord','<p>Nenhuma conta está conectada.</p><a class="button primary" href="./auth/login">Entrar com Discord</a>'));
 document.addEventListener('click', e => { if(e.target.closest('#logout')) api.logout().catch(err => toast(err.message)); });
-window.addEventListener('hashchange', () => { const key = location.hash.slice(1); if(key==='roles')extension.openBuilder(2);page = [...navItems.map(x=>x[0]),...legacyPages,'automod','antinuke','help',...extension.pages].includes(key) && key !== '_' ? canonicalPage(key) : 'overview'; if(data||extension.isPublic(page)){render();window.scrollTo({top:0});}else{void init();} });
+window.addEventListener('hashchange', () => { const key = location.hash.slice(1); if(key==='roles')extension.openBuilder(2);page = [...navItems.map(x=>x[0]),...legacyPages,'automod','antinuke','help',...extension.pages].includes(key) && key !== '_' ? canonicalPage(key) : 'overview'; if(data||extension.isPublic(page)){render();$('#main').focus?.({preventScroll:true});window.scrollTo({top:0});}else{void init();} });
 window.addEventListener('storage', e => { if(e.key === 'kage:demo:v1:' + currentId) toast('A configuração mudou em outra aba. Atualize para carregar a nova versão.'); });
 let initializing;
 function init(){if(!initializing)initializing=initialize().finally(()=>{initializing=null;});return initializing;}
@@ -269,6 +312,8 @@ async function initialize() {
   } catch(e) { loadFailure(e);return false; }
 }
 document.addEventListener('click', e=>{ if(e.target.closest('#retry-connect')) init(); });
+document.querySelector('.skip-link').addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
+bindResourcePickers(document);
 extension.bind();
 try{document.documentElement.dataset.theme=(localStorage.getItem('kage:optional-preferences')==='true'?localStorage.getItem('kage:theme'):null)||'dark';}catch{}
 document.querySelector('#theme-toggle').addEventListener('click',async()=>{const theme=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=theme;try{if(localStorage.getItem('kage:optional-preferences')==='true')localStorage.setItem('kage:theme',theme);}catch{}if(api.mode==='live'&&api.user)try{await api.request('me','PUT',{theme,language:'pt-BR',timezone:'America/Sao_Paulo'});}catch(e){toast(e.message);}});

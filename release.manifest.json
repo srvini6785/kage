@@ -144,7 +144,7 @@
     "tests/app-render-fallback.test.js": "52b194c8f2585593d229a35bbc4eeb724970a4e10f939f0146ec3d4dadd2d854",
     "tests/automations-extra.test.js": "672e6dddf691b620da39ef78def0a48b644ea255d1567dee3c9cae526c76f463",
     "tests/builder-ui.test.js": "c52f62141b231ad36396d0bda72b87f11825b0ec14b6727d1722d7070dadfdf4",
-    "tests/context.test.js": "db371f1202b03ee499632963c360fdcfe2f2eb5b9f832efe8615de3972320243",
+    "tests/context.test.js": "5590372256caa3447674675e01bc6f0beb498c705cf30f6ec48b1e43ca992fcf",
     "tests/dashboard-feedback.test.js": "9b9c9cab4aeb4a1f1e1b4e95ce4125e58d4a369191703a47ae0285c0ecddd26f",
     "tests/dashboard.test.js": "8fb8c6daa045d15ecc4c0b9ea8d75f6ecce68409591a75af5abb8e7c1b90a720",
     "tests/demo.test.js": "833cd22bafa53b23c7339feda2e89db754fb5dc02094e8d7a60bdfedbad78e3e",

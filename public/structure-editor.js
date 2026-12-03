@@ -19,10 +19,12 @@ export function structureEditor(draft,session){const categories=draft.categories
 export function bindStructure({draft,session,host,change,redraw,undo,redo}){
  const preview=()=>{const current=draft();if(!current)return;const el=document.querySelector('#structure-preview');if(el)el.innerHTML=structurePreview(current);for(const key of ['undo','redo']){const b=document.querySelector('[data-structure-action=\"'+key+'\"]');if(b)b.disabled=!session()[key+'Stack'].length;}const error=document.querySelector('#structure-validation');if(error){try{parseTemplateFile(JSON.stringify(portableTemplate(current)));clearFeedback(error);}catch(e){showFeedback(error,e);}}};
  document.addEventListener('input',e=>{const t=e.target;if(t.id==='template-source'){
-   imports.set(session(),{text:t.value});document.getElementById('import-review')?.remove();clearFeedback(document.getElementById('template-import-feedback'));return;
+   imports.set(session(),{text:t.value});document.querySelector('[data-structure-action="import"]').disabled=false;document.getElementById('import-review')?.remove();clearFeedback(document.getElementById('template-import-feedback'));return;
  }if(!t.dataset.structureField||t.tagName!=='INPUT'||t.type==='checkbox')return;const kind=t.dataset.structureKind,index=+t.dataset.structureIndex,key=t.dataset.structureField;if(!['name','topic'].includes(key))return;change(d=>d[kind][index][key]=t.value);preview();});
  document.addEventListener('change',async e=>{const t=e.target;if(t.id==='structure-file'){
    const target=session(),file=t.files?.[0],source=document.getElementById('template-source');
+   const check = document.querySelector('[data-structure-action="import"]');
+   check.disabled=true;
    const pending={text:source.value,loading:true};imports.set(target,pending);document.getElementById('import-review')?.remove();
    clearFeedback(document.getElementById('template-import-feedback'));
    try{
@@ -31,7 +33,7 @@ export function bindStructure({draft,session,host,change,redraw,undo,redo}){
      const text=await file.text();if(session()!==target||imports.get(target)!==pending)return;
      pending.text=text;source.value=text;
    }catch(error){if(session()===target&&imports.get(target)===pending)showFeedback(document.getElementById('template-import-feedback'),error,{file:t,focus:true});}
-   finally{pending.loading=false;}
+   finally{pending.loading=false;if(imports.get(target)===pending)check.disabled=false;}
    return;
  }if(t.dataset.structureStyle){change(d=>d.style[t.dataset.structureStyle]=t.checked);preview();return;}if(!t.dataset.structureField||t.tagName==='INPUT'&&t.type!=='checkbox')return;const kind=t.dataset.structureKind,index=+t.dataset.structureIndex,key=t.dataset.structureField;change(d=>{const item=d[kind][index];if(key==='emoji'&&t.value==='auto')delete item.emoji;else item[key]=t.type==='checkbox'?t.checked:key==='type'?+t.value:t.value;if(key==='type'&&item.type===2)item.topic='';});if(key==='type')redraw();else preview();});
  document.addEventListener('click',async e=>{const button=e.target.closest('[data-structure-action]');if(!button)return;const owner=host(),value=button.dataset.structureAction;button.disabled=true;try{

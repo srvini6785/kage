@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import mongoose from 'mongoose';
+import {createPlatformMonitor} from '../backend/platform-status.js';
 import { connect, Ticket } from './db.js';
 import {createAIAdapter} from '../backend/ai-provider.js';
 import {createScheduleRunner} from '../backend/schedules.js';
@@ -7,21 +9,40 @@ import {createAuditFlusher} from '../backend/config-outbox.js';
 import { createBot } from './bot.js';
 import { createWeb } from './web.js';
 import { subkey } from '../backend/guards.js';
+import { auditEnvironment } from './core/environment.js';
 const env = process.env;
-const required = ['DISCORD_TOKEN', 'DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET', 'DISCORD_REDIRECT_URI', 'MONGO_URI', 'SESSION_SECRET', 'PUBLIC_ORIGIN'];
-for (const key of required) if (!env[key]) throw new Error('Configure a variável obrigatória ' + key + ' no ambiente. Para explorar sem credenciais: npm run demo.');
-if (env.SESSION_SECRET.length < 32) throw new Error('SESSION_SECRET precisa ter pelo menos 32 caracteres aleatórios.');
-if (env.SESSION_ENCRYPTION_KEY && env.SESSION_ENCRYPTION_KEY.length < 32) throw new Error('SESSION_ENCRYPTION_KEY precisa ter pelo menos 32 caracteres aleatórios.');
-if (env.NODE_ENV === 'production' && !env.SESSION_ENCRYPTION_KEY) throw new Error('Defina SESSION_ENCRYPTION_KEY separada de SESSION_SECRET em produção.');
-if (env.SESSION_ENCRYPTION_KEY && env.SESSION_ENCRYPTION_KEY === env.SESSION_SECRET) throw new Error('SESSION_ENCRYPTION_KEY deve ser diferente de SESSION_SECRET.');
-if (env.NODE_ENV === 'production' && !env.PUBLIC_ORIGIN.startsWith('https://')) throw new Error('PUBLIC_ORIGIN deve usar HTTPS em produção.');
+const configuration = auditEnvironment(env);
+if (!configuration.ok) {
+  for (const check of configuration.checks.filter(check => check.level === 'fail')) console.error(check.message);
+  process.exit(1);
+}
 try {
   await connect(env.MONGO_URI);
   const bot = createBot({ token: env.DISCORD_TOKEN, messageContent: env.ENABLE_MESSAGE_CONTENT === 'true',guildMembers:env.ENABLE_GUILD_MEMBERS==='true',reactions:env.ENABLE_REACTIONS==='true',nativeEvents:env.ENABLE_NATIVE_AUTOMOD_EVENTS==='true',assessAI:createAIAdapter(env),messageEvents:env.ENABLE_MESSAGE_EVENTS==='true',logMaskKey:subkey(env.SESSION_SECRET,'log-mask') });
   await bot.login();
-  const worker=startOperationWorker(bot.client);
-  const scheduleTick=createScheduleRunner(bot.client),flushAudit=createAuditFlusher();const scheduleTimer=setInterval(()=>{scheduleTick().catch(()=>console.error('Kage scheduler: DATABASE_UNAVAILABLE'));flushAudit().catch(()=>console.error('Kage audit: DATABASE_UNAVAILABLE'));},15000);
-  const app = createWeb({ client: bot.client, configRuntime:bot.configRuntime, env });
+  const monitor = createPlatformMonitor();
+  const worker = startOperationWorker(bot.client,{monitor});
+  const scheduleTick = createScheduleRunner(bot.client);
+  const flushAudit = createAuditFlusher();
+  async function observe(name,run) {
+    monitor.mark(name,'running');
+    try {
+      await run();
+      monitor.mark(name,'ok');
+    } catch {
+      monitor.mark(name,'error');
+      console.error('Kage',name,'DATABASE_UNAVAILABLE');
+    }
+  }
+  let ticking = false;
+  const scheduleTimer = setInterval(async()=>{
+    if (ticking) return;
+    ticking = true;
+    try {
+      await Promise.all([observe('schedules',scheduleTick),observe('audit',flushAudit)]);
+    } finally { ticking = false; }
+  },15000);
+  const app = createWeb({client:bot.client, configRuntime:bot.configRuntime, env, monitor});
   const server = app.listen(Number(env.PORT || 3040), () => console.log('Painel Kage iniciado na porta ' + (env.PORT || 3040)));
   let cleaning = false;
   // Somente canais pertencentes a tickets fechados/expirados; conserva registro se falhar.
@@ -42,5 +63,33 @@ try {
     } catch { console.error('KAGE-RETENTION: limpeza pendente; registros preservados para revisão.'); }
     finally { cleaning = false; }
   }, 60000);
-  for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { clearInterval(cleanup); clearInterval(scheduleTimer); worker.stop(); bot.client.destroy(); server.close(() => process.exit(0)); });
-} catch (e) { console.error('KAGE-STARTUP:', e?.name || 'Error', e?.code ?? '', e?.codeName ?? ''); process.exitCode = 1; }
+  let closing = false;
+  async function shutdown(code) {
+    if (closing) return;
+    closing = true;
+    clearInterval(cleanup);
+    clearInterval(scheduleTimer);
+    worker.stop();
+    const timeout = setTimeout(()=>process.exit(1),10000);
+    try {
+      await new Promise(resolve=>server.close(resolve));
+      await bot.client.destroy();
+      await mongoose.disconnect();
+      clearTimeout(timeout);
+      process.exitCode = code;
+    } catch {
+      console.error('KAGE-SHUTDOWN');
+      process.exit(1);
+    }
+  }
+  for (const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>void shutdown(0));
+  for (const event of ['uncaughtException','unhandledRejection']) {
+    process.once(event,()=>{
+      console.error('KAGE-PROCESS',event);
+      void shutdown(1);
+    });
+  }
+} catch (error) {
+  console.error('KAGE-STARTUP', error instanceof Error ? error.constructor.name : 'Error');
+  process.exit(1);
+}

@@ -114,6 +114,7 @@ test('Importador do painel mantém o rascunho em erro e aceita a correção do a
     const text=JSON.stringify(template);
     Object.defineProperty(file,'files',{configurable:true,value:[{size:text.length,text:async()=>text}]});
     file.dispatchEvent(new window.Event('change',{bubbles:true}));
+    await new Promise(setImmediate);
     button.click();
     await new Promise(setImmediate);
   }
@@ -124,6 +125,9 @@ test('Importador do painel mantém o rascunho em erro e aceita a correção do a
   template.channels[0].name='entrada';
   await submit();
   assert.equal(requests,2);
+  assert.deepEqual(draft,original);
+  document.querySelector('[data-structure-action="apply-import"]').click();
+  await new Promise(setImmediate);
   assert.equal(draft.channels[0].name,'entrada');
   assert.equal(document.getElementById('template-import-feedback').textContent,'');
 });

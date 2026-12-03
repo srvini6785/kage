@@ -1,3 +1,4 @@
+import {createPlatformMonitor, isPlatformOwner, platformStatus, statusPage} from '../backend/platform-status.js';
 import {GuildAccess,SessionEpoch} from '../backend/models.js';
 import {moduleDiagnostics} from '../backend/module-diagnostics.js';
 import {authorizeDashboard,allowedScopes,dashboardConfig} from '../backend/access.js';
@@ -30,7 +31,7 @@ async function discordFetch(path, token) {
   requireThat(result.ok, result.status === 429 ? 'KAGE-RATE-LIMIT' : 'KAGE-DISCORD', result.status === 429 ? 'Discord limitou as consultas. Aguarde antes de tentar novamente.' : 'Sessão ou consulta ao Discord indisponível.', result.status === 401 ? 401 : 503);
   try { return await result.json(); } catch { throw new KageError('KAGE-DISCORD', 'Resposta inesperada do Discord. Tente novamente.', 503); }
 }
-export function createWeb({ client, configRuntime, env, store, resolveContext = context, receipts, sessionEpochs=SessionEpoch }) {
+export function createWeb({ client, configRuntime, monitor=createPlatformMonitor(), env, store, resolveContext = context, receipts, sessionEpochs=SessionEpoch }) {
   const app = express();
   const isHttps = String(env.PUBLIC_ORIGIN||'').startsWith('https://');
   const secureCookie = isHttps || env.EMBEDDED_PREVIEW === 'true';
@@ -120,6 +121,19 @@ export function createWeb({ client, configRuntime, env, store, resolveContext = 
   });
   app.use('/api',rateLimit({windowMs:60000,limit:90,keyGenerator:req=>req.session.user.id,standardHeaders:'draft-8',legacyHeaders:false}));
   app.use('/api',(req,res,next)=>bodyFor(req)(req,res,next));
+  app.get('/status',(req,res)=>{
+    res.set('Cache-Control','no-store').type('html').send(statusPage({
+      database:databaseReady()?'connected':'unavailable', gateway:{online:client.isReady()}, workers:monitor.snapshot()
+    }));
+  });
+  app.get('/owner',async(req,res)=>{
+    res.set('Cache-Control','no-store');
+    if (!sessionValid(req.session)) return res.redirect('/auth/login');
+    const userId = req.session.user.id;
+    if (!isPlatformOwner(userId,env.KAGE_OWNER_USER_ID) || (req.session.userEpoch||0)!==await epochOf(userId))
+      return res.sendStatus(403);
+    res.type('html').send(statusPage(await platformStatus(client,monitor)));
+  });
   app.post('/api/logout',async(req,res,next)=>{await revokeSessionToken(req);req.session.destroy(e=>{if(e)return next(e);clearSessionCookie(res);res.json({ok:true});});});
   app.get('/api/me',async(req,res,next)=>{try{res.json({user:req.session.user,preferences:await UserPreference.findOne({userId:req.session.user.id}).select('-_id -__v').lean()});}catch(e){next(e);}});
   app.get('/api/guilds', async (req, res, next) => {

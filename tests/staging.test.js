@@ -36,8 +36,8 @@ test('Produção recusa origem HTTP e callback fora do PUBLIC_ORIGIN', () => {
   assert.equal(insecure.ok, false);
   assert.ok(insecure.checks.some(check => check.id === 'origin.https' && check.level === 'fail'));
   const mismatch = auditEnvironment({ ...base, DISCORD_REDIRECT_URI: 'https://outro.example/auth/callback' });
-  assert.equal(mismatch.ok, true);
-  assert.ok(mismatch.checks.some(check => check.id === 'oauth.redirect.origin' && check.level === 'warn'));
+  assert.equal(mismatch.ok, false);
+  assert.ok(mismatch.checks.some(check => check.id === 'oauth.redirect.origin' && check.level === 'fail'));
 });
 
 test('Placeholders, booleanos inválidos e IA incompleta são sinalizados', () => {

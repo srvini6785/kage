@@ -1,5 +1,12 @@
 # Alterações do Kage
 
+## 0.6.6 · 03/12/2026 · homologação
+
+- Confirmação por versão e servidor, diagnóstico de módulos, indicadores do serviço e painel do proprietário.
+- Prévia da importação JSON, validação por campo, busca e navegação, abertura da demonstração local no Chrome.
+- Fila com paralelismo limitado, isolamento de dados, tratamento de eventos e dependências atualizadas.
+- Validação no Windows com Node 22 e 24 e guia de homologação. Discord e MongoDB reais seguem pendentes.
+
 ## Endurecimento 0.6.5 — 19/11/2026
 
 - Parsers JSON saíram da pilha global e passaram a rodar depois da sessão, revogação por epoch e CSRF, mantendo os tetos de 128 KiB, 1 MiB, 2 MiB e 4 MiB por rota. Requisições sem sessão não são mais lidas antes da autenticação.

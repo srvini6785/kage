@@ -2,7 +2,7 @@
   "source": "Kage_Bot_Dashboard_Briefing_Mestre_v1.1_85_paginas.pdf",
   "sourceLibraryId": "libfile_705d950822888191bdc73e699e47e480",
   "pages": 85,
-  "release": "0.6.5",
+  "release": "0.6.6",
   "requirements": [
     {
       "id": "PDF-1",
@@ -4825,7 +4825,7 @@
       "release": "0.6.0"
     }
   ],
-  "updatedAt": "2026-11-11",
+  "updatedAt": "2026-12-03",
   "statusLegend": {
     "implemented-local": "Implementação disponível com evidência local; não aprova integração/produção.",
     "verified-local": "Cenário delimitado aprovado nas fixtures locais.",
@@ -4841,13 +4841,19 @@
   "integracaoDezembro": {
     "requisitos": [
       "Prompt mestre §§7, 11–13, 16–17, 29, 34–35, 39–40",
-      "MD A1–A5, A16–A17, B1 (parcial)"
+      "MD A1–A5, A16–A17, B1 (parcial)",
+      "MD A8 e A9 (parciais), B4 e B8 (parciais), C1 (matriz e auditoria de dependências)"
     ],
     "evidencias": [
       "tests/config-runtime.test.js",
       "tests/event-windows.test.js",
       "tests/route-boundaries.test.js",
-      "tests/component-fields.test.js"
+      "tests/component-fields.test.js",
+      "tests/panel-integration.test.js",
+      "tests/platform-status.test.js",
+      "tests/operation-pool.test.js",
+      "tests/browser-smoke.js",
+      "tests/settings-resources.test.js"
     ],
     "staging": false
   }

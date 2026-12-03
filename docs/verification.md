@@ -1,4 +1,13 @@
-# Verificação do Kage 0.6.5
+# Verificação do Kage 0.6.6
+
+[Execução de integração em 03/12/2026](https://github.com/srvini6785/kage/actions/runs/47180144800) · Windows, Node 22 e 24 · código 0a95cf7 antes de atualizar a versão e o pacote.
+
+- 256 testes passaram. Doctor, check, typecheck, geração do manifesto, build, verify-release, migração com --dry-run e rastreabilidade passaram. ESLint registrou 11 avisos de innerHTML e zero erros. A auditoria npm reportou zero vulnerabilidades nessa execução.
+- Chrome no Node 24 abriu a demonstração e verificou elementos da visão geral em 320 px, construtor em 768 px e editor em 1440 px. A verificação não mede sobreposição, contraste ou experiência com leitor de tela.
+- A matriz do briefing de 85 páginas mantém 141 seções, das quais 47 parciais. O novo PDF e o Markdown ampliam esse escopo. Faltam, entre outros pontos, validação externa, revisão visual completa, histórico e restauração avançados de modelos e partes da infraestrutura e da automação.
+- Sem registro de comandos ou alterações em guildas reais. Login OAuth2, MongoDB real, permissões e efeitos no Discord aguardam o [roteiro de homologação](guia-proprietario.md). Consulte o Actions da revisão baixada para o resultado do empacotamento.
+
+## Histórico da versão 0.6.5
 
 18/11/2026 · Windows (win32) · Node.js 24.15.0 · base 0.6.4 preservada.
 

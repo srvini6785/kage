@@ -1,7 +1,7 @@
 {
   "product": "Kage",
-  "version": "0.6.5",
-  "updatedAt": "2026-12-01",
+  "version": "0.6.6",
+  "updatedAt": "2026-12-03",
   "sessionRecoveryFollowUp": {
     "cause": "connect-mongo decifrava e fazia JSON.parse; unserialize padrão repetia o parse em sessão nova",
     "fix": "serialize JSON.stringify e unserialize identidade, mantendo cifra; OAuth retorna /#overview",
@@ -261,15 +261,22 @@
       "tests/config-runtime.test.js",
       "tests/event-windows.test.js",
       "tests/route-boundaries.test.js",
-      "tests/component-fields.test.js"
+      "tests/component-fields.test.js",
+      "tests/panel-integration.test.js",
+      "tests/platform-status.test.js",
+      "tests/operation-pool.test.js",
+      "tests/browser-smoke.js",
+      "tests/settings-resources.test.js"
     ],
     "staging": false,
     "producao": false,
     "pendencias": [
       "Discord, OAuth2 e MongoDB reais",
-      "Validação visual e leitor de tela",
+      "Revisão visual, teclado e leitor de tela além da abertura automatizada das três páginas",
       "Itens de arquitetura, infraestrutura e funcionalidades opcionais do Markdown",
       "Integração final das cópias locais"
-    ]
+    ],
+    "guia": "docs/guia-proprietario.md",
+    "branch": "integracao/painel-bot-dezembro"
   }
 }

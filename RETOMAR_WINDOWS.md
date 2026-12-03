@@ -1,6 +1,6 @@
 # Retomar o Kage no Windows
 
-Continuação 0.6.5 da base 0.6.4, incluindo a correção definitiva do login do painel, a IA compatível com OpenAI e o registro de comandos globais para bot público. Extraia Kage_v0.6.5.zip em uma pasta nova, por exemplo Documentos\Kage-v0.6.5. Abra a subpasta kage. Preserve e compare suas edições locais antes de substituir arquivos. O .env real fica separado e não acompanha o ZIP.
+Use o pacote Kage-Windows da execução aprovada do GitHub Actions ou um checkout separado da branch integracao/painel-bot-dezembro. Preserve as alterações locais. Abra a pasta com package.json. Siga o [guia do proprietário](docs/guia-proprietario.md) para testar o bot em conjunto com o painel.
 
 ## PowerShell
 
@@ -16,15 +16,13 @@ npm run validate
 npm run build
 npm run migrate -- --dry-run
 npm run demo
-npm run register
-npm run register:global
 ```
 
 Abra http://127.0.0.1:3040. Ctrl+C encerra a demonstração. Os scripts não exigem Bash. Se npm.ps1 for bloqueado pela política local, use npm.cmd nos mesmos comandos, sem mudar a política global.
 
 ## Staging
 
-Copie .env.example para .env somente no computador que executará o serviço. Configure os valores localmente, sem enviar segredos ao chat. Confira PUBLIC_ORIGIN/callback, MongoDB e a guilda em DISCORD_GUILD_ID. Rode npm run staging-check; use --online para consultar Discord/MongoDB e --http com npm start ativo. Somente depois de conferir o banco, aplique npm run migrate. npm run register atualiza comandos da guilda configurada; npm run register:global publica os comandos para todos os servidores (propagação de até uma hora). npm start inicia bot, fila, agenda e painel.
+Copie .env.example para .env somente no computador que executará o serviço. Configure os valores localmente, sem enviar segredos ao chat. Confira PUBLIC_ORIGIN/auth/callback, MongoDB e a guilda em DISCORD_GUILD_ID. Rode npm run staging-check; use --online para consultar Discord/MongoDB e --http com npm start ativo. Somente depois de conferir o banco, aplique npm run migrate. npm run register atualiza comandos da guilda configurada; npm run register:global publica os comandos para todos os servidores (propagação de até uma hora). npm start inicia bot, fila, agenda e painel.
 
 ENABLE_GUILD_MEMBERS habilita entradas, benefícios e grupos; ENABLE_REACTIONS habilita reação; ENABLE_MESSAGE_CONTENT habilita leitura de conteúdo para proteções/XP; ENABLE_MESSAGE_EVENTS recebe metadados sem habilitar conteúdo; ENABLE_NATIVE_AUTOMOD_EVENTS recebe eventos nativos. Intents privilegiadas também exigem configuração/aprovação no portal.
 

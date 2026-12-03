@@ -1,6 +1,8 @@
-# Kage 0.6.5
+# Kage 0.6.6
 
-Continuação do código 0.6.4, preservando bot, painel, módulos, comandos e o briefing mestre v1.1 de 85 páginas. Esta versão corrige o login do painel, aceita provedores de IA compatíveis com OpenAI e permite registrar comandos globais para uso público. Feito por Marcos Vinicius. Apoio e direcionamento: SVR Company.
+Feito por Marcos Vinicius. Apoio e direcionamento: SVR Company.
+
+O painel mostra a versão lida pelo bot em cada servidor. O construtor permite revisar o JSON antes de aplicar ao rascunho. Consulte o [guia do proprietário](docs/guia-proprietario.md) para iniciar o serviço integrado, conferir /status e /owner e validar a sincronização em homologação. A integração externa ainda precisa de validação.
 
 ## Demonstração
 

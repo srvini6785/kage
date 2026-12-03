@@ -30,9 +30,21 @@ jobs:
         if: matrix.node == 24
         run: node tests/browser-smoke.js
       - run: npm audit --omit=dev
+      - name: Conferir manifesto versionado
+        run: npm run verify-release
       - run: npm run release-manifest
       - run: npm run build
       - run: npm run verify-release
       - run: npm run migrate -- --dry-run
       - run: npm run traceability
       - run: npm audit --audit-level=high
+
+      - name: Empacotar Kage para Windows
+        if: matrix.node == 24 && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kage-Windows-${{ github.sha }}
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

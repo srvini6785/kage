@@ -77,7 +77,7 @@
     "package-lock.json": "c4486630943567670cb51b22d40fdaa714e7ba28aa8f4e85370d73352d80067c",
     "package.json": "351d927fee0d24d0b354ad116864d1dedf7cb0a8cca4cfc6c6c56c13ffb61816",
     "public/api.js": "6946497b89a1101b627bbeef8ceea687448b5f10d9d6fee852c5e5b1d0e28c33",
-    "public/app.js": "36e7e6e75597ba7222065932f11d82a33feb12ef8c10a9a4596c5a6df7869685",
+    "public/app.js": "38b68400a8776ae22cd6cff71326033a3fc7ae0c60c78b15f04f9238a1ad01f2",
     "public/catalog.js": "78e1f0672ae66f08d2a4a499e22ae9983dbe133eb9d07b907aea1dccdb4114c5",
     "public/channel-layout.js": "d0bff076167d8e60c07f4cf1cfd2919e375f02e7234692dc8997f13a87088103",
     "public/contrast.js": "e361be2e3bb518405b96b580f49570f52f65241c4722eebda16cbb2693f087ca",
@@ -101,7 +101,7 @@
     "public/template-file.js": "2f27589e2da91ea655349534d77a45a510ef4b0030eccae5b4cc14cdb6358e9b",
     "public/template-migration.js": "08cce71283cacb9d3048a54245d7b5b4baca6b0f835f9e1d2d6d83a2ad6e0d6d",
     "public/typed-api.js": "cc2dd7b44e69a5bd7d53ddee4fe12c97b071175803ffadebdae1e7807399c753",
-    "public/validation-feedback.js": "c078c56fc94d193d1ad7517c95475665c3933e609ce28de2ea21f75f3ed4a8c6",
+    "public/validation-feedback.js": "d9a9ee57b802731f7c420daa5ff73fea7a58bac745d666ab30d5fbd868214e33",
     "public/workspace.css": "32300590ae7b8c0973bc3b0bfa34ca4cf829a5c335ed1b8edc84afbfc06dde64",
     "README.md": "bf7b93537feee70ef31bf61d5e3411be0989ea0ae9986fa1c6dfafac8fdbd9dc",
     "RETOMAR_WINDOWS.md": "44140a60e9a28f62e837fcbca75c92ad32b2b2d1ff532d21e8315c3532529337",
@@ -121,8 +121,8 @@
     "src/core/settings.js": "ba9a7c6701875850d65c71f16904147b77062de342b32cb9390e06e3346a54e0",
     "src/db.js": "60a1292cb258915d84528515de7ec5cca33c362c2b748083c19cbfab895a3e8f",
     "src/index.js": "517892e6d65eacc7e77df1c7a52118f3be4107147aafcf2cc3088bb529d4b41d",
-    "src/services.js": "961b8b03209ee1acb64d147efc507456ddf333c8123366d8cb82757e8feb3c00",
-    "src/web.js": "d17849bc731580af17eb4c82a962c9e1ecb7da2f82460f62af0b066f94ce4233",
+    "src/services.js": "90d0e868edb8eb9bc8021d580ab71863d463477f0608b4b3b99a305248d0a1e7",
+    "src/web.js": "935f48044510d680fd07c1933822a0969a2e984344d7f930f7b6dbbadbe95c19",
     "templates/complete-v2.json": "b26d50509fa3ab9fdb98b7cd98d907f1411cb1d677efe554847b1260fec17229",
     "templates/creator-v2.json": "481dea5dee45a1ecdf4fa717e610a783f7d931ba7134299838e7a55baaad1f27",
     "templates/emoji-v2.json": "8d1c7f0c990905541e97b0304d18cf00e9bdbf08d5f9216bcb78b345c6095ce0",
@@ -173,8 +173,8 @@
     "src/core/event-windows.js": "6d734a09ac8541642d24a9abab8475f8073d3c1e3aea812af54f8c6cc9f6c4b5",
     "tests/event-windows.test.js": "0718ab5d45aa312ac94512a7d682ecc7cef20a5406e5fc9da6e5f6479d9521a1",
     "public/component-fields.js": "d099c7f8ceb350a556e993dac2bc7b01bad56692c4410077f6969a7e20a83ec6",
-    "src/core/config-runtime.js": "a1a9625045d5d87fc4924821867d674f1a7548210ebe4a3f1bf39162062c5cf7",
-    "tests/config-runtime.test.js": "a5653cc243c4d78b42bea5f0bf98243cf42258eab8deaab79236de0ff0f0aa90",
+    "src/core/config-runtime.js": "23eaaa2d17232ade37683872922f293c32322600c0f7c5ad0db2648a49d341f3",
+    "tests/config-runtime.test.js": "cd6767d4a92abae2c558da233a9ed4b15023071c68ba2fb04e2469490b9aafc5",
     "tests/component-fields.test.js": "a53c765b77034f2cb9e142d1c7651d5391a25d4eceb40b19259902893aa2c972",
     "tests/route-boundaries.test.js": "3560280cd6e4d91a73ee02eb6797cee83bd1200daa9382c2f01520d8ec573ec2",
     "backend/module-diagnostics.js": "adb6f9b49558365bd3cc6b90a911f338ca29d72667d18c787761cc3928053798",
@@ -191,6 +191,7 @@
     "backend/operation-pool.js": "d81ffd0b1ee9d1a14de5e4a7e55ff1a2184a18ebead720627d1af8b69dd66101",
     "tests/operation-pool.test.js": "a46435b1d1ab9d71f0349ff84eca1e50146696551b9d5e4b3eb4747ee43ef96f",
     "scripts/demo-entry.js": "180ea230fa79592d73385a5ba8bc3472c124fe6fc354a557b3bc8dbf8d97c27c",
-    "tests/browser-smoke.js": "2a5c0f47e54f606a469ff3a3a0acdefcd7730bac9a40a13a523688dfd46c002a"
+    "tests/browser-smoke.js": "2a5c0f47e54f606a469ff3a3a0acdefcd7730bac9a40a13a523688dfd46c002a",
+    "tests/settings-resources.test.js": "48a40c30138b4cf26217b8df5f6e93ee1d8bc892682bc629d2df855fdc8c568c"
   }
 }

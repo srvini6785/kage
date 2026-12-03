@@ -218,7 +218,9 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('submit', async e => {
   const form = e.target.closest('[data-form]'); if(!form) return; e.preventDefault();
-  const submit = form.querySelector('[type=submit]'); if(submit) submit.disabled = true;
+  const submit = form.querySelector('[type=submit]'); if(form.getAttribute('aria-busy')==='true') return;
+  form.setAttribute('aria-busy','true');
+  if(submit) submit.disabled = true;
   try {
     const f = Object.fromEntries(new FormData(form));
     clearFeedback(form.querySelector('.validation-feedback'));
@@ -238,7 +240,12 @@ document.addEventListener('submit', async e => {
     const saved=await api.save(guildId,data.config.version,settings);
     if(currentId!==guildId)return;
     closeDialog();
-    const confirmed=await reload();
+    let confirmed;
+    try { confirmed=await reload(); }
+    catch {
+      if(currentId===guildId) toast('Configuração salva. Recarregue o painel para conferir se o bot aplicou a mudança.');
+      return;
+    }
     if(!confirmed || currentId!==guildId)return;
     const message=module?savedModeMessage(confirmed,module,f.mode,saved.version):'Preferências salvas para '+confirmed.guild.name+'.';
     toast(api.mode==='demo'?'Configuração salva nesta demonstração.':message);
@@ -255,7 +262,7 @@ document.addEventListener('submit', async e => {
     }
     showFeedback(feedback,err,{root:form,focus:true});
   }
-  finally { if(submit) submit.disabled = false; }
+  finally { form.removeAttribute('aria-busy'); if(submit) submit.disabled = false; }
 });
 document.addEventListener('input', e => {
   if(e.target.id === 'embed-title') $('#preview-title').textContent = e.target.value;

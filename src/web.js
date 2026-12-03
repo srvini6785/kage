@@ -42,9 +42,11 @@ export function createWeb({ client, configRuntime, monitor=createPlatformMonitor
   const persistSession = fn => new Promise((resolve, reject) => fn(e => e ? reject(new KageError('KAGE-DATABASE','Sessão indisponível no momento. Tente novamente.',503)) : resolve()));
   async function revokeToken(token) {
     if (typeof token !== 'string' || !token) return;
-    try { await fetch('https://discord.com/api/v10/oauth2/token/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: env.DISCORD_CLIENT_ID, client_secret: env.DISCORD_CLIENT_SECRET, token, token_type_hint: 'access_token' }), signal: AbortSignal.timeout(5000) }); } catch {}
+    try { const response=await fetch('https://discord.com/api/v10/oauth2/token/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: env.DISCORD_CLIENT_ID, client_secret: env.DISCORD_CLIENT_SECRET, token, token_type_hint: 'access_token' }), signal: AbortSignal.timeout(5000) });
+      if (!response.ok) console.warn('KAGE-OAUTH-REVOKE',response.status);
+    } catch { console.warn('KAGE-OAUTH-REVOKE-UNAVAILABLE'); }
   }
-  const revokeSessionToken = async req => { try { await revokeToken(unseal(req.session.accessTokenEncrypted, oauthKey)); } catch {} };
+  const revokeSessionToken = async req => { try { await revokeToken(unseal(req.session.accessTokenEncrypted, oauthKey)); } catch { console.warn('KAGE-OAUTH-REVOKE-SESSION'); } };
   const clearSessionCookie = res => res.clearCookie(sessionCookieName, sessionCookieOpts);
   const deniedAt = new Map();
   const logDenied = (req, userId, guildId) => { const now = Date.now(); if ((deniedAt.get(userId)||0) > now - 60000) return; if (deniedAt.size > 5000) deniedAt.clear(); deniedAt.set(userId, now); Audit.create({guildId:String(guildId||'denied').slice(0,20),actorId:userId,action:'authorization.denied',result:'failed',correlationId:req.requestId,expiresAt:new Date(now+86400000)}).catch(()=>{}); };

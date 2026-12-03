@@ -13,15 +13,15 @@ export function createConfigRuntime(client, loadConfig) {
       throw new KageError('KAGE-CONFIG','Configuração indisponível para este servidor.',503);
     const latest = applied.get(guildId);
     if (latest && latest.version > row.version) {
-      if (latest !== before) return latest;
+      if (latest !== before) return structuredClone(latest);
       throw new KageError('KAGE-CONFIG','A versão persistida é anterior à lida pelo bot.',503);
     }
-    if (latest?.version === row.version) return latest;
+    if (latest?.version === row.version) return structuredClone(latest);
     const parsed = settingsSchema.safeParse(row.settings);
     if (!parsed.success) throw new KageError('KAGE-CONFIG','O bot não conseguiu aplicar a configuração.',503);
     const snapshot = {guildId, version:row.version, settings:parsed.data};
     applied.set(guildId,snapshot);
-    return snapshot;
+    return structuredClone(snapshot);
   }
   async function check(guildId,savedVersion) {
     try {

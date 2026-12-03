@@ -19,6 +19,21 @@ export async function context(client, guildId, actorId, { manager = false, readC
   const me = await guild.members.fetchMe({ force: true });
   return { client, guild, actor, me, config: await readConfig(guildId) };
 }
+async function settingResource(manager,id) {
+  try { return await manager.fetch(id,{force:true}); }
+  catch (error) {
+    if ([10003,10011,50001,50013].includes(error.code)) return null;
+    throw error;
+  }
+}
+
+function checkSetting(ok,field,code,message) {
+  if (ok) return;
+  const error = new KageError(code,message,400);
+  error.fieldErrors = [{field,message}];
+  throw error;
+}
+
 export async function updateSettings(ctx, input) {
   requireThat(canManageGuild(ctx.actor, ctx.guild.ownerId), 'KAGE-PERMISSION', 'Acesso negado.');
   requireThat(Number.isInteger(input.version), 'KAGE-VERSION', 'Versão obrigatória.', 400);
@@ -30,18 +45,18 @@ export async function updateSettings(ctx, input) {
   }
   const s = parsed.data;
   if (s.tickets.supportRoleId) {
-    const role = await ctx.guild.roles.fetch(s.tickets.supportRoleId);
-    requireThat(role && role.id !== ctx.guild.id && !role.managed, 'KAGE-ROLE', 'Escolha um cargo de atendimento válido.', 400);
+    const role = await settingResource(ctx.guild.roles,s.tickets.supportRoleId);
+    checkSetting(role && role.id !== ctx.guild.id && !role.managed,'tickets.supportRoleId','KAGE-ROLE','Escolha um cargo de atendimento válido.');
   }
   if (s.tickets.categoryId) {
-    const category = await ctx.guild.channels.fetch(s.tickets.categoryId);
-    requireThat(category?.type === ChannelType.GuildCategory, 'KAGE-CATEGORY', 'Categoria de ticket inválida.', 400);
-    requireThat(ctx.me.permissionsIn(category).has([P.ViewChannel, P.ManageChannels]), 'KAGE-CATEGORY-PERMISSION', 'O Kage não pode criar tickets nesta categoria.', 400);
+    const category = await settingResource(ctx.guild.channels,s.tickets.categoryId);
+    checkSetting(category?.type === ChannelType.GuildCategory,'tickets.categoryId','KAGE-CATEGORY','Categoria de ticket inválida.');
+    checkSetting(ctx.me.permissionsIn(category).has([P.ViewChannel, P.ManageChannels]),'tickets.categoryId','KAGE-CATEGORY-PERMISSION','O Kage não pode criar tickets nesta categoria.');
   }
   if (s.logChannelId) {
-    const channel = await ctx.guild.channels.fetch(s.logChannelId);
-    requireThat(channel?.isTextBased() && channel.guildId === ctx.guild.id && ctx.me.permissionsIn(channel).has([P.ViewChannel, P.SendMessages]), 'KAGE-LOG-CHANNEL', 'Canal de logs indisponível.', 400);
-    requireThat(!channel.permissionsFor(ctx.guild.roles.everyone).has(P.ViewChannel), 'KAGE-LOG-PRIVATE', 'Use um canal de logs privado.', 400);
+    const channel = await settingResource(ctx.guild.channels,s.logChannelId);
+    checkSetting(channel?.isTextBased() && channel.guildId === ctx.guild.id && ctx.me.permissionsIn(channel).has([P.ViewChannel, P.SendMessages]),'logChannelId','KAGE-LOG-CHANNEL','Canal de logs indisponível.');
+    checkSetting(channel.permissionsFor(ctx.guild.roles.everyone)?.has(P.ViewChannel) === false,'logChannelId','KAGE-LOG-PRIVATE','Use um canal de logs privado.');
   }
   await audit(ctx, 'config.update', 'requested');
   return commitSettings(ctx,input.version,s);

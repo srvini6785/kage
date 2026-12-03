@@ -33,3 +33,10 @@ test('Uma leitura atrasada não reverte a versão já recebida', async () => {
   resolveOld(record(3));
   assert.equal((await old).version,4);
 });
+
+test('Uma leitura não altera a configuração que o bot confirmou',async()=>{
+  const client={isReady:()=>true,guilds:{cache:new Map([['a',{}]])}};
+  const runtime=createConfigRuntime(client,async guildId=>({guildId,version:1,settings:defaults()}));
+  (await runtime.read('a')).settings.modules.tickets='enforce';
+  assert.equal((await runtime.read('a')).settings.modules.tickets,'disabled');
+});

@@ -1,6 +1,6 @@
 const groups = {categories:'Categoria', channels:'Canal', roles:'Cargo', embeds:'Mensagem', rules:'Regra', security:'Segurança'};
 const steps = {categories:1, channels:1, roles:2, embeds:3, rules:3, security:4};
-const labels = {name:'Nome', key:'Chave', parentKey:'Categoria', topic:'Tópico', type:'Tipo', private:'Privacidade', format:'Formato', schemaVersion:'Versão do formato', color:'Cor', position:'Posição', channelId:'Canal de destino'};
+const labels = {tickets:'Tickets',categoryId:'Categoria',supportRoleId:'Cargo de atendimento',logChannelId:'Canal de logs',name:'Nome', key:'Chave', parentKey:'Categoria', topic:'Tópico', type:'Tipo', private:'Privacidade', format:'Formato', schemaVersion:'Versão do formato', color:'Cor', position:'Posição', channelId:'Canal de destino'};
 
 function pathParts(field) {
   return String(field || '').replace(/^draft\./,'').split('.').filter(Boolean);

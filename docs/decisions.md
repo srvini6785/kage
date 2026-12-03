@@ -106,3 +106,5 @@ A1: a atribuição anterior e o hit eram síncronos, portanto não se reproduziu
 ## Dependência WebSocket · 03/12/2026
 
 A CI 47176784983 passou nos 245 testes e interrompeu a entrega no npm audit de produção. Atualizamos a resolução transitiva de ws de 8.22.2 para 8.23.0 (MIT), mantendo a família 8 usada pelo discord.js. A instalação limpa da CI confere a integridade do pacote e repete a auditoria.
+
+A matriz Node 22/24 inclui a auditoria das dependências de desenvolvimento. A execução 47178998110 exigiu atualizar cross-spawn de 7.0.6 para 7.1.2, mantendo a licença MIT e a mesma família de versões. A CI executa npm ci com scripts de instalação desativados e valida o build antes da verificação final.

@@ -23,7 +23,7 @@
     "backend/moderation-options.js": "a1caea2ac3db0bf04e43fad81afbe80a9f1476c79156bba27a7cae54b549e66f",
     "backend/moderation.js": "e9f83cf858c92e09d75d0c5d385709c4582963fa395b8b146119130226198882",
     "backend/native-automod.js": "90030e940560e27404c2857c7801a3091a7e968dd3c98e483cf351b9f4c13209",
-    "backend/operations.js": "269686a0aba542a51a4fcad55743faf06d236370ff97e52ac6aedf395da06bee",
+    "backend/operations.js": "4eeedb354beaddc2dd5c598750a77f8f79d36ac7d81905f9af5fe72423c27bc6",
     "backend/privacy.js": "630b42470a4ccf7e0a2e42204bfc2ac4709920ff22c2dc2101c8eeaddc0dd12a",
     "backend/recovery.js": "9cf3fed512d49a596b658ab691985d1305acd6e1940e41a32019c89d53f86340",
     "backend/roles.js": "1abb0adbe4ed2e76577029887b9d4f225dfc2eb00d15982ffd6901966191d8c3",
@@ -36,7 +36,7 @@
     "bot-shared/access.js": "29c31c901df5e70294b70642f232b2d071bea0b7adf0ea18546290bc402829c3",
     "bot-shared/moderation.js": "3f942bdf49e09f5f6285c8113ca6cd8756848efbfd7bba448fbe32e83e7bfa1b",
     "bot-shared/native-automod.js": "7e5d48c1f0c095d810c95e986bc1a0bbac236fb394c57dc5b94e5b81f50e3283",
-    "bot-shared/primitives.js": "18044c7accb8ab1fb6a4fd02b57157115cb6ce9a06076a1f313ca471f414e429",
+    "bot-shared/primitives.js": "93f29cb702e45696a431dc22c7334684070a2ccbc7d419083b87720079130bcc",
     "bot-shared/schedules.js": "2267157b002a3c86e96d02c1c750458d675abccb1917ae5f20b0cd48dc5c3a44",
     "bot-shared/schemas.js": "9df2d0beb756a2f9709e9cc1694748aefdd18957ba785a202557c28856364869",
     "bot-shared/security.js": "6a67e38845c1bb84fe98ccd6a19a8500cbcc704988cde02ed8dda3739a4514c4",
@@ -83,7 +83,7 @@
     "public/contrast.js": "e361be2e3bb518405b96b580f49570f52f65241c4722eebda16cbb2693f087ca",
     "public/data.js": "c6b3efc6940d8e76cf7b51a9b0a5b6d7108f046a94ccae6f734eb1b132534321",
     "public/drafts.js": "e53e14b440e2b9a3571c26140187220162c3d845902f4f9d3cd198ad02a86118",
-    "public/extended.js": "75e16d5ffee14cec26a63284a30fd7d1bdf95eed91c0c16375726952e27d853d",
+    "public/extended.js": "47396cefdc3a60c97c29deb4e23e041444fdb8899d095e158f439f79183620b6",
     "public/feature-defaults.js": "449f5e561a30e57d24725d08bd7b89e43fd3d4721fb6e035cd632d25fe567a2f",
     "public/feature-panels.js": "5deda833222707de442d50dd9398970e80f0f3d3626ce647227c2183eb3a26ff",
     "public/index.html": "c93954112c19b95350cf771ba2569c2fdd30cb2bbfb27ed58341dd1b98154152",
@@ -199,6 +199,9 @@
     "backend/template-library.js": "e39a5a736978873415894225f14710ae0412c84d880faf0e5f7372e415faf05b",
     "public/demo-library.js": "c7d34ded2c0b16770f304257e5fb0bc38c4d1f1a30b396b704be5bd3bead3c18",
     "public/template-library.js": "8e983c08cb049fdf26df2285fd9159470e4db818bdb50141c01c680ccfd34008",
-    "tests/template-library.test.js": "8cabd04b1d2c4c07ab52b6acf541ab2ba31b4fcde14c75895dd708df19eb1496"
+    "tests/template-library.test.js": "8cabd04b1d2c4c07ab52b6acf541ab2ba31b4fcde14c75895dd708df19eb1496",
+    "public/message-variables.js": "d3abb4b7dfd9d7f0bcf77c611e6aa759e1b8201b81da57e9693b3c2cacee8983",
+    "public/variable-picker.js": "feaea3d30249489f03773cdc85962cc9026a796c1b25a2b06779a6d255c6a10f",
+    "tests/message-variables.test.js": "0adf84cfccfde11af32a325ebe4bff9ba37c5f8f5d173b1dc934b1edb2273895"
   }
 }

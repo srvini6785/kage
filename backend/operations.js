@@ -1,3 +1,4 @@
+import {expandVariables} from '../public/message-variables.js';
 import {operationPool} from './operation-pool.js';
 import {randomUUID} from 'node:crypto';
 import {PermissionFlagsBits as P} from 'discord.js';
@@ -27,7 +28,7 @@ import {checkRoleTask,applyRole,rolePlan,applyRoleDelete} from './roles.js';
 import {checkSecurityPolicy,saveSecurityPolicy} from './security-engine.js';
 import {embedSchema,parse} from '../bot-shared/schemas.js';
 export function messagePayload(input,variables={usuario:'Membro',servidor:'Servidor',contagem:'0'}){
- let e=parse(embedSchema,input);const render=s=>s.replace(/\{(usuario|servidor|contagem)\}/g,(_,k)=>String(variables[k]).replace(/@/g,'@\u200b')).replace(/@(everyone|here)/g,'@\u200b$1'),allowedMentions={parse:[],repliedUser:false};
+ let e=parse(embedSchema,input);const render=s=>expandVariables(s,variables),allowedMentions={parse:[],repliedUser:false};
  if(e.mode==='v1')e=parse(embedSchema,{...e,title:render(e.title),description:render(e.description),author:render(e.author),footer:render(e.footer),fields:e.fields.map(f=>({...f,name:render(f.name),value:render(f.value)}))});else e=parse(embedSchema,{...e,text:render(e.text),sections:e.sections.map(s=>({...s,text:render(s.text)}))});
  if(e.mode==='v2')return {flags:32768,allowedMentions,components:[{type:17,accent_color:parseInt(e.color.slice(1),16),components:[{type:10,content:e.text},...(e.separator?[{type:14,spacing:1,divider:true}]:[]),...((e.image||e.imageAssetId)?[{type:12,items:[{media:{url:e.imageAssetId?'attachment://kage-image.png':e.image}}]}]:[]),...e.sections.map(s=>({type:9,components:[{type:10,content:s.text}],accessory:s.button?{type:2,style:5,label:s.button.label,url:s.button.url}:{type:11,media:{url:s.thumbnail}}})),...e.fileAssetIds.map((_,i)=>({type:13,file:{url:'attachment://kage-file-'+i+'.png'}}))]}]};
  return {embeds:[{title:e.title||undefined,description:e.description||undefined,color:parseInt(e.color.slice(1),16),fields:e.fields,...(e.author?{author:{name:e.author}}:{}),...(e.footer?{footer:{text:e.footer}}:{}),...((e.image||e.imageAssetId)?{image:{url:e.imageAssetId?'attachment://kage-image.png':e.image}}:{}),...((e.thumbnail||e.thumbnailAssetId)?{thumbnail:{url:e.thumbnailAssetId?'attachment://kage-thumbnail.png':e.thumbnail}}:{})}],allowedMentions,...(e.buttons.length?{components:[{type:1,components:e.buttons.map(b=>({type:2,style:5,label:b.label,url:b.url}))}]}:{})};

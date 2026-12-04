@@ -1,3 +1,4 @@
+import {signedPlan,validPlanSignature} from './plan-signature.js';
 import { createHash, randomUUID } from 'node:crypto';
 
 export const MODULES = ['automod', 'antinuke', 'tickets', 'setup', 'levels', 'economy', 'embeds'];
@@ -27,7 +28,7 @@ export function assertModule(config, module, { effect = false } = {}) {
 }
 export function hashPlan(plan) { return createHash('sha256').update(JSON.stringify(plan)).digest('hex'); }
 export function createPlan({ guildId, actorId, version, kind, payload, now = Date.now() }) {
-  return { id: randomUUID(), guildId, actorId, configVersion: version, kind, payload, hash: hashPlan(payload), expiresAt: new Date(now + 5 * 60_000), status: 'pending' };
+  return signedPlan({ id: randomUUID(), guildId, actorId, configVersion: version, kind, payload, hash: hashPlan(payload), expiresAt: new Date(now + 5 * 60_000), status: 'pending' });
 }
 export function validatePlan(plan, { guildId, actorId, version, now = Date.now() }) {
   requireThat(plan && plan.status === 'pending', 'KAGE-PLAN-USED', 'Plano indisponível ou já utilizado.', 409);
@@ -35,7 +36,7 @@ export function validatePlan(plan, { guildId, actorId, version, now = Date.now()
   requireThat(plan.actorId === actorId, 'KAGE-PLAN-ACTOR', 'Somente quem criou o plano pode confirmá-lo.');
   requireThat(new Date(plan.expiresAt).getTime() > now, 'KAGE-PLAN-EXPIRED', 'O plano expirou. Gere uma nova prévia.', 409);
   requireThat(plan.configVersion === version, 'KAGE-PLAN-STALE', 'A configuração mudou. Gere uma nova prévia.', 409);
-  requireThat(plan.hash === hashPlan(plan.payload), 'KAGE-PLAN-TAMPERED', 'O plano não corresponde à prévia.', 409);
+  requireThat(validPlanSignature(plan) && plan.hash === hashPlan(plan.payload), 'KAGE-PLAN-TAMPERED', 'O plano não corresponde à prévia.', 409);
   return plan;
 }
 export function levelForXp(xp) { return Math.floor(Math.sqrt(Math.max(0, xp) / 100)); }

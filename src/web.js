@@ -1,3 +1,4 @@
+import {oauthKeyring} from '../backend/key-rotation.js';
 import {needsMessageContentChange} from './core/settings.js';
 import {createPlatformMonitor, isPlatformOwner, platformStatus, statusPage} from '../backend/platform-status.js';
 import {GuildAccess,SessionEpoch} from '../backend/models.js';
@@ -13,7 +14,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { dashboardRoutes } from '../backend/routes.js';
 import { idempotencyGuard } from '../backend/idempotency.js';
-import { sessionValid, checkCsrf, seal, unseal, errorEnvelope, subkey } from '../backend/guards.js';
+import { sessionValid, checkCsrf, errorEnvelope, subkey } from '../backend/guards.js';
 import { sessionCryptoSecret } from '../backend/session-secret.js';
 import { UserPreference } from '../backend/models.js';
 import { z } from 'zod';
@@ -38,7 +39,7 @@ export function createWeb({ client, configRuntime, monitor=createPlatformMonitor
   const secureCookie = isHttps || env.EMBEDDED_PREVIEW === 'true';
   const sessionCookieName = env.NODE_ENV === 'production' ? '__Host-kage.sid' : 'kage.sid';
   const sessionCookieOpts = { path: '/', httpOnly: true, sameSite: env.EMBEDDED_PREVIEW === 'true' ? 'none' : 'lax', secure: secureCookie };
-  const oauthKey = subkey(env.SESSION_ENCRYPTION_KEY || env.SESSION_SECRET, 'oauth-token');
+  const oauthTokens = oauthKeyring(env.SESSION_ENCRYPTION_KEY || env.SESSION_SECRET,env.SESSION_PREVIOUS_ENCRYPTION_KEY);
   const epochOf = async userId => { try { return (await sessionEpochs.findOne({userId}).lean())?.epoch||0; } catch { throw new KageError('KAGE-DATABASE','Banco de dados indisponível. Tente novamente em instantes.',503); } };
   const persistSession = fn => new Promise((resolve, reject) => fn(e => e ? reject(new KageError('KAGE-DATABASE','Sessão indisponível no momento. Tente novamente.',503)) : resolve()));
   async function revokeToken(token) {
@@ -47,7 +48,7 @@ export function createWeb({ client, configRuntime, monitor=createPlatformMonitor
       if (!response.ok) console.warn('KAGE-OAUTH-REVOKE',response.status);
     } catch { console.warn('KAGE-OAUTH-REVOKE-UNAVAILABLE'); }
   }
-  const revokeSessionToken = async req => { try { await revokeToken(unseal(req.session.accessTokenEncrypted, oauthKey)); } catch { console.warn('KAGE-OAUTH-REVOKE-SESSION'); } };
+  const revokeSessionToken = async req => { try { await revokeToken(oauthTokens.read(req.session.accessTokenEncrypted)); } catch { console.warn('KAGE-OAUTH-REVOKE-SESSION'); } };
   const clearSessionCookie = res => res.clearCookie(sessionCookieName, sessionCookieOpts);
   const deniedAt = new Map();
   const logDenied = (req, userId, guildId) => { const now = Date.now(); if ((deniedAt.get(userId)||0) > now - 60000) return; if (deniedAt.size > 5000) deniedAt.clear(); deniedAt.set(userId, now); Audit.create({guildId:String(guildId||'denied').slice(0,20),actorId:userId,action:'authorization.denied',result:'failed',correlationId:req.requestId,expiresAt:new Date(now+86400000)}).catch(()=>{}); };
@@ -57,7 +58,7 @@ export function createWeb({ client, configRuntime, monitor=createPlatformMonitor
   app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:', 'https://cdn.discordapp.com'], connectSrc: ["'self'"], objectSrc: ["'none'"], frameAncestors: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"] } } }));
   const jsonBody=express.json({limit:'128kb'}),templateBody=express.json({limit:'1mb'}),assetBody=express.json({limit:'4mb'}),backupBody=express.json({limit:'2mb'});
   const bodyFor=req=>/^\/guilds\/\d{17,20}\/templates\/(?:import|library(?:\/[a-f0-9-]{36})?)$/.test(req.path)?templateBody:/^\/guilds\/\d{17,20}\/backup\/import$/.test(req.path)?backupBody:/^\/guilds\/\d{17,20}\/assets$/.test(req.path)?assetBody:jsonBody;
-  app.use(session({ name: sessionCookieName, secret: env.SESSION_SECRET, resave: false, saveUninitialized: false, store: store || MongoStore.create({ mongoUrl: env.MONGO_URI, ttl: 3600, serialize: JSON.stringify, unserialize: value => value, crypto: { secret: sessionCryptoSecret(env.SESSION_ENCRYPTION_KEY || env.SESSION_SECRET) } }), cookie: { ...sessionCookieOpts, maxAge: 3600000 } }));
+  app.use(session({ name: sessionCookieName, secret: [env.SESSION_SECRET,env.SESSION_PREVIOUS_SECRET].filter(Boolean), resave: false, saveUninitialized: false, store: store || MongoStore.create({ mongoUrl: env.MONGO_URI, ttl: 3600, serialize: JSON.stringify, unserialize: value => value, crypto: { secret: sessionCryptoSecret(env.SESSION_STORE_KEY || env.SESSION_ENCRYPTION_KEY || env.SESSION_SECRET) } }), cookie: { ...sessionCookieOpts, maxAge: 3600000 } }));
   app.use((err,req,res,next)=>{
     if(!/unsupported state|unable to authenticate data|bad decrypt|kruptein/i.test(String(err?.message||''))&&!(err instanceof SyntaxError))return next(err);
     console.error('Kage sessão:', 'STALE_SESSION', req.requestId);
@@ -97,7 +98,7 @@ export function createWeb({ client, configRuntime, monitor=createPlatformMonitor
       await persistSession(cb => req.session.regenerate(cb));
       req.session.userEpoch=await epochOf(user.id);
       req.session.user = { id: user.id, username: user.username, avatar: user.avatar };
-      req.session.accessTokenEncrypted=seal(accessToken,oauthKey);
+      req.session.accessTokenEncrypted=oauthTokens.write(accessToken);
       if(req.get('X-Kage-Background')!=='1')req.session.lastSeenAt=Date.now();
       req.session.csrf = randomBytes(32).toString('hex');
       req.session.expiresAt = Date.now() + Math.min(Number.isFinite(tokenTtl) && tokenTtl > 0 ? tokenTtl * 1000 : 3600000, 3600000);
@@ -142,7 +143,7 @@ export function createWeb({ client, configRuntime, monitor=createPlatformMonitor
   app.get('/api/guilds', async (req, res, next) => {
     try {
       let accessToken;
-      try { accessToken = unseal(req.session.accessTokenEncrypted,oauthKey); }
+      try { accessToken = oauthTokens.read(req.session.accessTokenEncrypted); }
       catch { throw new KageError('AUTH_REQUIRED','Sessão inválida. Entre novamente.',401); }
       const guilds = await discordFetch('/users/@me/guilds', accessToken);
       const delegated=await GuildAccess.find({guildId:{$in:guilds.filter(g=>client.guilds.cache.has(g.id)).map(g=>g.id)}}).lean(),result=[];

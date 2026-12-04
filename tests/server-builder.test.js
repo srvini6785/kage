@@ -1,3 +1,4 @@
+import {signedPlan} from '../src/core/plan-signature.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Collection,PermissionsBitField,PermissionFlagsBits as P} from 'discord.js';
@@ -56,16 +57,16 @@ test('Canal planejado é permitido só na prévia e mensagem exige permissão at
  const resolved={...t,embed:{...t.embed,channelId:cid}};await checkTask(f.ctx,resolved);f.ctx.me.permissionsIn=()=>new PermissionsBitField([P.ViewChannel]);await assert.rejects(checkTask(f.ctx,resolved),{code:'PERMISSION_MISSING'});assert.equal(f.effects.length,0);
 });
 test('Worker publica somente no ID confirmado da criação e guarda recibo por mensagem',async()=>{
- const f=fixture(),d=draft();d.embeds=[message(d,'v2')];const payload=await wizardDiff(f.ctx,parse(wizardSchema,d)),operations=memoryModel();await operations.create({id:'job',kind:'dashboard-v2',guildId:gid,actorId:uid,configVersion:1,payload,hash:hashPlan(payload),status:'queued'});const created='100000000000000019',category='100000000000000018',published=[];
+ const f=fixture(),d=draft();d.embeds=[message(d,'v2')];const payload=await wizardDiff(f.ctx,parse(wizardSchema,d)),operations=memoryModel();await operations.create(signedPlan({id:'job',kind:'dashboard-v2',guildId:gid,actorId:uid,configVersion:1,payload,hash:hashPlan(payload),status:'queued',expiresAt:new Date(Date.now()+60000)}));const created='100000000000000019',category='100000000000000018',published=[];
  await processQueuedOperation(f.ctx.client,'job',{operations,contextFn:async()=>f.ctx,auditFn:async()=>{},structureFn:async(_ctx,t)=>{const id=t.kind==='category'?category:created;f.rows.set(id,f.make(id,t.kind==='category'?t.name:t.channel.name,t.kind==='category'?4:0));return {resourceId:id,kind:t.kind};},prepareFn:async(_ctx,e)=>({content:e.text}),publicationFn:async(_ctx,e,msg)=>{published.push({e,msg});return {id:'receipt'};}});
  assert.equal(operations.rows[0].status,'applied');assert.equal(f.effects.length,1);assert.equal(f.effects[0].channelId,created);assert.equal(published[0].e.channelId,created);assert.equal(operations.rows[0].result.results.find(r=>r.kind==='embed').publicationId,'receipt');
 });
 test('Worker interrompe mensagem após falha na criação e não usa um canal existente como fallback',async()=>{
- const f=fixture(),d=draft();d.embeds=[message(d)];const payload=await wizardDiff(f.ctx,parse(wizardSchema,d)),operations=memoryModel();await operations.create({id:'job',kind:'dashboard-v2',guildId:gid,actorId:uid,configVersion:1,payload,hash:hashPlan(payload),status:'queued'});
+ const f=fixture(),d=draft();d.embeds=[message(d)];const payload=await wizardDiff(f.ctx,parse(wizardSchema,d)),operations=memoryModel();await operations.create(signedPlan({id:'job',kind:'dashboard-v2',guildId:gid,actorId:uid,configVersion:1,payload,hash:hashPlan(payload),status:'queued',expiresAt:new Date(Date.now()+60000)}));
  await processQueuedOperation(f.ctx.client,'job',{operations,contextFn:async()=>f.ctx,auditFn:async()=>{},structureFn:async(_ctx,t)=>{if(t.kind==='category'){const id='100000000000000018';f.rows.set(id,f.make(id,t.name,4));return {resourceId:id,kind:'category'};}throw Object.assign(new Error('indisponível'),{status:403});}});assert.equal(f.effects.length,0);assert.equal(operations.rows[0].status,'partial');assert.equal(operations.rows[0].result.remaining,1);
 });
 test('Escopo de mensagens é conferido novamente imediatamente antes do envio do projeto',async()=>{
- const f=fixture(),d=draft();d.categories=[];d.channels=[];const row=message(d);row.target={channelId:cid,channelKey:''};d.embeds=[row];const p=await wizardDiff(f.ctx,parse(wizardSchema,d)),payload={...p,dashboard:true,dashboardPath:'/wizard'},operations=memoryModel();await operations.create({id:'job',kind:'dashboard-v2',guildId:gid,actorId:uid,configVersion:1,payload,hash:hashPlan(payload),status:'queued'});let checks=0;
+ const f=fixture(),d=draft();d.categories=[];d.channels=[];const row=message(d);row.target={channelId:cid,channelKey:''};d.embeds=[row];const p=await wizardDiff(f.ctx,parse(wizardSchema,d)),payload={...p,dashboard:true,dashboardPath:'/wizard'},operations=memoryModel();await operations.create(signedPlan({id:'job',kind:'dashboard-v2',guildId:gid,actorId:uid,configVersion:1,payload,hash:hashPlan(payload),status:'queued',expiresAt:new Date(Date.now()+60000)}));let checks=0;
  await processQueuedOperation(f.ctx.client,'job',{operations,contextFn:async()=>f.ctx,auditFn:async()=>{},dashboardFn:async(_ctx,path)=>{if(path==='/embeds'&&++checks===2)throw Object.assign(new Error('acesso revogado'),{status:403,code:'GUILD_FORBIDDEN'});},prepareFn:async()=>({}),publicationFn:async()=>({id:'never'})});assert.equal(checks,2);assert.equal(f.effects.length,0);assert.equal(operations.rows[0].status,'failed');
 });
 

@@ -1,3 +1,4 @@
+import {configurePlanSigning} from './core/plan-signature.js';
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import {createPlatformMonitor} from '../backend/platform-status.js';
@@ -17,6 +18,7 @@ if (!configuration.ok) {
   process.exit(1);
 }
 try {
+  configurePlanSigning(env.SESSION_ENCRYPTION_KEY||env.SESSION_SECRET);
   await connect(env.MONGO_URI);
   const bot = createBot({ token: env.DISCORD_TOKEN, messageContent: env.ENABLE_MESSAGE_CONTENT === 'true',guildMembers:env.ENABLE_GUILD_MEMBERS==='true',reactions:env.ENABLE_REACTIONS==='true',nativeEvents:env.ENABLE_NATIVE_AUTOMOD_EVENTS==='true',assessAI:createAIAdapter(env),messageEvents:env.ENABLE_MESSAGE_EVENTS==='true',logMaskKey:subkey(env.SESSION_SECRET,'log-mask') });
   await bot.login();

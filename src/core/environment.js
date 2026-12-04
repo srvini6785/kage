@@ -56,6 +56,9 @@ export function auditEnvironment(env = {}) {
   if (present(env.SESSION_ENCRYPTION_KEY) && text(env.SESSION_ENCRYPTION_KEY).length < 32) add(checks, 'encryption.length', 'fail', 'SESSION_ENCRYPTION_KEY precisa ter pelo menos 32 caracteres.');
   if (present(env.PORT) && (!/^\d+$/.test(text(env.PORT)) || Number(env.PORT) < 1 || Number(env.PORT) > 65535)) add(checks, 'port.range', 'fail', 'PORT precisa ser um número entre 1 e 65535.');
   if (present(env.NODE_ENV) && !['development', 'production', 'test'].includes(env.NODE_ENV)) add(checks, 'node.env', 'warn', 'NODE_ENV deve ser development, production ou test.');
+  for (const key of ['SESSION_PREVIOUS_SECRET','SESSION_PREVIOUS_ENCRYPTION_KEY','SESSION_STORE_KEY']) {
+    if (present(env[key]) && text(env[key]).length < 32) add(checks,'session.rotation.'+key,'fail',key+' deve ter pelo menos 32 caracteres.');
+  }
   for (const key of booleans) if (present(env[key]) && !['true', 'false'].includes(env[key])) add(checks, 'boolean.' + key, 'fail', key + ' aceita somente true ou false.');
   if (env.EMBEDDED_PREVIEW === 'true' && publicUrl && publicUrl.protocol !== 'https:') add(checks, 'preview.https', 'fail', 'EMBEDDED_PREVIEW exige PUBLIC_ORIGIN em HTTPS.');
   if (env.AI_PROVIDER_APPROVED === 'true') {

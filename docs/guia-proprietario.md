@@ -44,3 +44,11 @@ A confirmação de leitura indica que o processo do bot validou aquela versão. 
 | O formulário indica um cargo ou categoria removido | Reabra o painel para atualizar a lista e escolha um recurso existente |
 | O login volta ao início | Confira a origem, o retorno OAuth2 e o HTTPS. Evite alternar localhost e 127.0.0.1 |
 | A operação aparece como desconhecida | Confira o histórico e o estado do servidor antes de repetir qualquer efeito |
+
+## Rotação de credenciais de sessão
+
+Para preservar as sessões existentes, fixe SESSION_STORE_KEY no valor **já usado pelo armazenamento** antes de trocar as outras chaves. Até configurar essa variável, o armazenamento usa SESSION_ENCRYPTION_KEY ou, em desenvolvimento, SESSION_SECRET. A troca direta da chave do armazenamento exige novo login.
+
+No gerenciador de segredos, coloque os valores em uso em SESSION_PREVIOUS_SECRET e SESSION_PREVIOUS_ENCRYPTION_KEY e instale novos valores ativos, diferentes entre si. Reinicie as instâncias com a mesma configuração. Novas assinaturas e cifras usam somente os valores ativos. As chaves anteriores permitem a transição para leitura. Após a duração máxima da sessão, remova as anteriores e reinicie. Num incidente com chave comprometida, remova a chave antiga imediatamente e revogue as sessões afetadas.
+
+Planos de efeito usam uma subchave separada e assinatura sobre identidade, servidor, operador, versão, prazo e conteúdo. Planos antigos sem assinatura e prévias de antes da rotação da chave ativa precisam de uma nova prévia e confirmação.

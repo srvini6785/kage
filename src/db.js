@@ -12,7 +12,7 @@ const ticket = new Schema({ id: { type: String, unique: true }, guildId: { type:
 ticket.index({ guildId: 1, ownerId: 1, slot: 1 }, { unique: true, partialFilterExpression: { active: true } });
 // O registro só é excluído após a confirmação da limpeza do canal no Discord.
 ticket.index({ state: 1, expiresAt: 1 });
-const operation = new Schema({ id: { type: String, unique: true }, guildId: String, actorId: String, kind: String, configVersion: Number, workerId:String,leaseUntil:Date,cancelRequested: {type:Boolean,default:false}, payload: Schema.Types.Mixed, hash: String, expiresAt: Date, status: String, result: Schema.Types.Mixed, cleanupAt: { type: Date, default: () => new Date(Date.now() + 7 * 86400000) } }, base);
+const operation = new Schema({ id: { type: String, unique: true }, guildId: String, actorId: String, kind: String, configVersion: Number, workerId:String,leaseUntil:Date,cancelRequested: {type:Boolean,default:false}, payload: Schema.Types.Mixed, hash: String, sig: String, expiresAt: Date, status: String, result: Schema.Types.Mixed, cleanupAt: { type: Date, default: () => new Date(Date.now() + 7 * 86400000) } }, base);
 operation.index({status:1,kind:1,createdAt:1});operation.index({status:1,leaseUntil:1});
 operation.index({ cleanupAt: 1 }, { expireAfterSeconds: 0 });
 const profile = new Schema({ guildId: String, userId: String, xp: { type: Number, default: 0 }, wallet: { type: Number, default: 0 }, lastXpAt: { type: Date, default: () => new Date(0) }, lastDailyAt: { type: Date, default: () => new Date(0) }, fingerprint: String }, base);

@@ -1,3 +1,4 @@
+import {libraryRoutes} from './template-library.js';
 import {emergencyRestorePlan} from './emergency.js';
 import {Router} from 'express';
 import {randomUUID} from 'node:crypto';
@@ -44,6 +45,7 @@ export async function saveDraft(ctx,kind,id,version,payload){const scope={guildI
  await audit(ctx,kind+'.draft.save','confirmed');return view(result);
 }
 export function dashboardRoutes({client}){const r=Router({mergeParams:true});
+ r.use('/templates/library',libraryRoutes());
  r.get('/templates',wrap(async(_req,res)=>res.json({templates,rolePresets})));
  r.post('/templates/import',wrap(async(req,res)=>{const body=parse(z.object({json:z.string().max(262144)}).strict(),req.body);await audit(req.kage,'template.import','requested');const template=importTemplate(body.json);await audit(req.kage,'template.import','confirmed');res.json({template,message:'Campos desconhecidos removidos. A importação não aplica nem ativa módulos.'});}));
  r.post('/templates/export',wrap(async(req,res)=>{const body=parse(z.object({draft:versionedWizard.shape.draft}).strict(),req.body);await audit(req.kage,'template.export','requested');const template=exportTemplate(body.draft);await audit(req.kage,'template.export','confirmed');res.json({template});}));

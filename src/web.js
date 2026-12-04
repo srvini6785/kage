@@ -56,7 +56,7 @@ export function createWeb({ client, configRuntime, monitor=createPlatformMonitor
   if (isHttps || env.NODE_ENV === 'production') app.set('trust proxy', 1);
   app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:', 'https://cdn.discordapp.com'], connectSrc: ["'self'"], objectSrc: ["'none'"], frameAncestors: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"] } } }));
   const jsonBody=express.json({limit:'128kb'}),templateBody=express.json({limit:'1mb'}),assetBody=express.json({limit:'4mb'}),backupBody=express.json({limit:'2mb'});
-  const bodyFor=req=>/^\/guilds\/\d{17,20}\/templates\/import$/.test(req.path)?templateBody:/^\/guilds\/\d{17,20}\/backup\/import$/.test(req.path)?backupBody:/^\/guilds\/\d{17,20}\/assets$/.test(req.path)?assetBody:jsonBody;
+  const bodyFor=req=>/^\/guilds\/\d{17,20}\/templates\/(?:import|library(?:\/[a-f0-9-]{36})?)$/.test(req.path)?templateBody:/^\/guilds\/\d{17,20}\/backup\/import$/.test(req.path)?backupBody:/^\/guilds\/\d{17,20}\/assets$/.test(req.path)?assetBody:jsonBody;
   app.use(session({ name: sessionCookieName, secret: env.SESSION_SECRET, resave: false, saveUninitialized: false, store: store || MongoStore.create({ mongoUrl: env.MONGO_URI, ttl: 3600, serialize: JSON.stringify, unserialize: value => value, crypto: { secret: sessionCryptoSecret(env.SESSION_ENCRYPTION_KEY || env.SESSION_SECRET) } }), cookie: { ...sessionCookieOpts, maxAge: 3600000 } }));
   app.use((err,req,res,next)=>{
     if(!/unsupported state|unable to authenticate data|bad decrypt|kruptein/i.test(String(err?.message||''))&&!(err instanceof SyntaxError))return next(err);

@@ -37,3 +37,14 @@ export const ModerationPolicy=mongoose.model('ModerationPolicy',moderationPolicy
 const memberAutomation=new Schema({guildId:{type:String,unique:true},authorId:String,version:Number,payload:Schema.Types.Mixed},base),boostGrant=new Schema({guildId:String,userId:String,roleId:String,policyVersion:Number,state:String,expiresAt:Date},base);boostGrant.index({guildId:1,userId:1,roleId:1},{unique:true});boostGrant.index({expiresAt:1},{expireAfterSeconds:0});
 export const MemberAutomation=mongoose.model('MemberAutomation',memberAutomation),BoostGrant=mongoose.model('BoostGrant',boostGrant);models.push(MemberAutomation,BoostGrant);
 const logging=new Schema({guildId:{type:String,unique:true},authorId:String,version:Number,payload:Schema.Types.Mixed},base);export const LogPolicy=mongoose.model('LogPolicy',logging);models.push(LogPolicy);
+
+const libraryEntry = new Schema({
+  guildId:{type:String,required:true}, id:{type:String,required:true}, slot:{type:Number,required:true},
+  name:{type:String,required:true}, category:{type:String,default:''}, version:{type:Number,required:true},
+  actorId:{type:String,required:true}, template:{type:Schema.Types.Mixed,required:true},
+  history:[{_id:false,version:Number,at:Date,name:String,category:String,template:Schema.Types.Mixed}]
+},base);
+libraryEntry.index({guildId:1,id:1},{unique:true});
+libraryEntry.index({guildId:1,slot:1},{unique:true});
+export const LibraryEntry=mongoose.model('KageTemplateLibraryEntry',libraryEntry);
+models.push(LibraryEntry);
